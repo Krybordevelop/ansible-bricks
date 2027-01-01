@@ -20,7 +20,7 @@
 #### `E1-T1` — Repository Skeleton, Docker Compose & CI Pipeline
 - **Scope:** `devops`
 - **Dependencies:** `P0-T1`
-- **Status:** `TODO`
+- **Status:** `PR_OPEN`
 - **Acceptance Criteria:**
   - `docker-compose.yml` orchestrates `postgres` (PostgreSQL 16 with healthcheck & named volume), `backend` (FastAPI Python 3.12), and `frontend` (React 19 Vite dev / Nginx prod).
   - `.env.example` documents all required env vars (`DATABASE_URL`, `JWT_SECRET_KEY`, `FERNET_KEY`, `ANSIBLETE_PROJECTS_DIR`, `BOOTSTRAP_ADMIN_*`).
