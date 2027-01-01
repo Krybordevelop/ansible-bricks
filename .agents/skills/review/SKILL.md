@@ -12,7 +12,7 @@ Runs the Agent Factory's Quality Gates on local working tree or branch changes w
 ## Procedure
 
 1. **Inspect Diff Scope:**
-   - Run `git status --short` and `git diff --name-only main...HEAD` (plus unstaged/staged changes via `git diff --name-only`).
+   - Run `git status --short` and `git diff --name-only dev...HEAD` (plus unstaged/staged changes via `git diff --name-only`).
    - Determine whether `frontend/` files were touched.
 2. **Dispatch Quality Gates in Parallel:**
    Invoke subagents (via `invoke_subagent` with `research` or `self` as needed; `gate-ui-review` needs `self` to run Playwright/lint commands):

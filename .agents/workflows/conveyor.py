@@ -494,7 +494,7 @@ You are strictly READ-ONLY on source files. If you save screenshots or audit rep
 {json.dumps(contract, indent=2)}
 ```
 
-Inspect the current git diff (`git status`, `git diff main...HEAD`, `git diff`) and run the verification commands specified in your skill.
+Inspect the current git diff (`git status`, `git diff dev...HEAD`, `git diff`) and run the verification commands specified in your skill.
 Return your verdict strictly matching the JSON schema via `finish`.
 """
     handle = agent(prompt, schema=GATE_VERDICT_SCHEMA, role=role)
@@ -570,8 +570,8 @@ async def execute_conveyor(scope_budget) -> dict:
 
     if not task_description:
         raise ValueError("args.task_description is required")
-    if branch_name in ("main", "master", ""):
-        raise ValueError(f"Invalid branch_name '{branch_name}': Conveyor must run on a feature/fix branch.")
+    if branch_name in ("main", "master", "dev", ""):
+        raise ValueError(f"Invalid branch_name '{branch_name}': Conveyor must run on a feature/fix branch off `dev`.")
     if scope not in ("backend", "frontend", "both"):
         raise ValueError(f"Invalid scope '{scope}': expected 'backend', 'frontend', or 'both'.")
 

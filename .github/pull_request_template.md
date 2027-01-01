@@ -29,7 +29,7 @@
 
 ## Checklist
 
-- [ ] No direct pushes to `main`; branch follows naming conventions
+- [ ] No direct pushes to `main` or `dev`; branch created from `dev` and PR targets `dev`
 - [ ] Zero hardcoded UI strings (all user-facing text uses `react-i18next`)
 - [ ] Server-side RBAC (`Admin` / `Operator` / `Viewer`) and PAT scope enforced
 - [ ] Path-traversal guards and safe subprocess argument lists verified

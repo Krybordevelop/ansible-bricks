@@ -17,10 +17,10 @@ The primary Antigravity agent acts as the **Orchestrator**. It does **not** bypa
    - Use `/review` to run all 3 Quality Gates on a local git diff without opening a PR.
    - Use `/status` to inspect Conveyor runs, escalations, and open PRs.
 4. **Enforce Quality Gates:** No PR may be opened unless all applicable Quality Gates (`gate-code-review`, `gate-security`, `gate-ui-review`) return `"PASS"` — or a human explicitly approves an override via the Conveyor Debug UI.
-5. **Human-in-the-Loop GitHub PRs:**
-   - **NEVER push directly to `main` or `master`** (hard-blocked by `.agents/hooks/safety_guard.py`).
-   - Always work on feature/fix branches (`feat/<slug>`, `fix/<slug>`, `devops/<slug>`, `chore/<slug>`).
-   - Once gates pass and documentation is updated, push the branch and open a Pull Request via `gh pr create` using `.github/pull_request_template.md`. A human reviews and merges PRs on GitHub.
+5. **Human-in-the-Loop GitHub PRs (`generate → PR to dev → human review → merge`):**
+   - **NEVER push directly to `main`, `master`, or `dev`** (hard-blocked by `.agents/hooks/safety_guard.py`).
+   - Always branch feature/fix/devops work from up-to-date `dev` (`feat/<slug>`, `fix/<slug>`, `devops/<slug>`, `chore/<slug>`).
+   - Once gates pass and documentation is updated, push the feature branch and open a Pull Request targeting **`--base dev`** via `gh pr create --base dev` using `.github/pull_request_template.md`. A human reviews and merges PRs into `dev` (and promotes `dev` → `main` for releases).
 
 ---
 
@@ -30,7 +30,7 @@ Strict ownership boundaries prevent merge conflicts and keep the Agent Factory d
 
 | Agent / Skill | Command | Exclusive Write Ownership | Read Scope | Forbidden Paths |
 | :--- | :--- | :--- | :--- | :--- |
-| **Orchestrator** | *(root session)* | `AGENTS.md`, `docs/`, `.github/`, `.gitignore` | Entire repo | Direct push to `main` |
+| **Orchestrator** | *(root session)* | `AGENTS.md`, `docs/`, `.github/`, `.gitignore` | Entire repo | Direct push to `main` / `dev` |
 | **Backend Builder** (`subagent-backend`) | *(via `/conveyor`)* | `backend/` | Entire repo | `frontend/`, `tools/conveyor-ui/`, `.conveyor/` |
 | **Frontend Builder** (`subagent-frontend`) | *(via `/conveyor`)* | `frontend/` | Entire repo | `backend/`, `tools/conveyor-ui/`, `.conveyor/` |
 | **DevOps Subagent** (`devops`) | `/devops` | `Dockerfile*`, `docker-compose*.yml`, `.github/workflows/`, `deploy/`, `.env.example` | Entire repo | `tools/conveyor-ui/`, `.conveyor/` |

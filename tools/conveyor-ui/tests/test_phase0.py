@@ -83,15 +83,18 @@ def test_hooks_json_valid_contract():
     "cmd",
     [
         "git push origin main",
+        "git push origin dev",
         "git push -u origin master",
         "git push --force origin HEAD:main",
         "git push origin feat/x:refs/heads/main",
+        "git push origin feat/x:refs/heads/dev",
         "git push --all",
         "echo ok && git push origin main",
         "rm -rf /",
         "rm -rf /*",
         "rm -fr /",
         "git reset --hard origin/main",
+        "git reset --hard origin/dev",
         "mkfs.ext4 /dev/sda1",
     ],
 )

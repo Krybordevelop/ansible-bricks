@@ -35,4 +35,4 @@ Maintains and evolves the standalone **Conveyor Debug Web UI** (port `8765`), it
 1. Build frontend: `cd tools/conveyor-ui/frontend && npm run build`.
 2. Run backend/hook tests (`pytest`) and verify `/api/health`, `/api/runs`, `/api/events/stream`, and static asset serving on `:8765`.
 3. Verify `git diff --name-only` contains zero paths under `backend/` or `frontend/`.
-4. Commit on a `chore/conveyor-ui-<slug>` branch and open a PR for human review.
+4. Commit on a `chore/conveyor-ui-<slug>` branch created off `dev` and open a PR targeting `dev` (`gh pr create --base dev`) for human review.

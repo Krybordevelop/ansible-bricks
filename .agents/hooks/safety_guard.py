@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Antigravity PreToolUse safety guard hook for Ansiblete.
 
-Blocks direct `git push` to protected branches (`main`/`master`) and destructive
-shell commands (`rm -rf /`, `git reset --hard` on `main`/`master`, etc.).
+Blocks direct `git push` to protected branches (`main`/`master`/`dev`) and destructive
+shell commands (`rm -rf /`, `git reset --hard` on `main`/`master`/`dev`, etc.).
 Follows Antigravity's strict camelCase protojson I/O contract.
 """
 
@@ -15,7 +15,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-PROTECTED_BRANCHES = {"main", "master"}
+PROTECTED_BRANCHES = {"main", "master", "dev"}
 
 
 def emit(decision: str, reason: str | None = None) -> None:
@@ -110,7 +110,7 @@ def check_git_push(tokens: list[str], cwd: str | None) -> str | None:
 
     push_args = tokens[idx + 1 :]
     if "--all" in push_args or "--mirror" in push_args:
-        return "Blocked `git push --all/--mirror`: pushes to protected branches (main/master) are prohibited. Push a feature branch and open a PR."
+        return "Blocked `git push --all/--mirror`: pushes to protected branches (main/master/dev) are prohibited. Push a feature branch and open a PR into `dev`."
 
     # Collect positional args (skip flags and flags taking values)
     flags_with_values = {"-o", "--push-option", "--repo", "--receive-pack", "--exec", "--force-with-lease"}
@@ -133,7 +133,7 @@ def check_git_push(tokens: list[str], cwd: str | None) -> str | None:
             if is_protected_ref(ref):
                 return (
                     f"Blocked direct `git push` to protected branch `{ref}`. "
-                    "Use a feature/fix branch and open a Pull Request via `gh pr create`."
+                    "Use a feature/fix branch and open a Pull Request via `gh pr create --base dev`."
                 )
         return None
 

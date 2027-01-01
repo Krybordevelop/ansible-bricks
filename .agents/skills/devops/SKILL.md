@@ -36,11 +36,11 @@ Handles infrastructure, containerization, CI/CD, and runtime configuration for *
 
 ## Procedure
 
-1. Create a branch `devops/<slug>` (or `feat/<task-id>-<slug>` for backlog tasks like `E1-T1`) off `main`.
+1. Create a branch `devops/<slug>` (or `feat/<task-id>-<slug>` for backlog tasks like `E1-T1`) off up-to-date `dev`.
 2. Read `docs/CONTEXT.md` and `docs/BACKLOG.md` to align with target stack requirements.
 3. Implement the infrastructure changes and validate locally (`docker compose config`, YAML lint, CI workflow schema check).
 4. **Mandatory Quality Gates:** Before opening a PR, run BOTH:
    - `gate-code-review` (`.agents/skills/gate-code-review/SKILL.md`)
    - `gate-security` (`.agents/skills/gate-security/SKILL.md`)
    Fix any blockers (up to 3 iterations). If blockers persist, halt and escalate to the user.
-5. Update `docs/CHANGELOG.md` and `docs/BACKLOG.md`, commit with `devops(<scope>): ...`, push the branch, and open a PR via `gh pr create` for human review.
+5. Update `docs/CHANGELOG.md` and `docs/BACKLOG.md`, commit with `devops(<scope>): ...`, push the branch, and open a PR targeting `dev` via `gh pr create --base dev` for human review & merge.

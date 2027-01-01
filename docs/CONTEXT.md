@@ -32,12 +32,12 @@ User / Orchestrator
   │                         │     ├── gate-security    (OWASP, injection, RBAC, secrets)
   │                         │     └── gate-ui-review   (Playwright, a11y, i18n audit)
   │                         └── Auto-Fix Loop (max 3 iterations)
-  │                               ├── All PASS ──► PR_READY ──► Orchestrator updates docs & `gh pr create`
+  │                               ├── All PASS ──► PR_READY ──► Orchestrator updates docs & `gh pr create --base dev`
   │                               └── Retries hit ─► NEEDS_HUMAN ──► Escalation in Conveyor Debug UI
   │
   ├── Situational Subagents: /devops, /conveyor-ui, /review, /status
   ├── Lifecycle Hooks (.agents/hooks.json):
-  │     ├── PreToolUse  ──► .agents/hooks/safety_guard.py (blocks push to main / destructive cmds)
+  │     ├── PreToolUse  ──► .agents/hooks/safety_guard.py (blocks push to main/dev & destructive cmds)
   │     └── PostToolUse & Stop ──► .agents/hooks/telemetry_logger.py (writes to .conveyor/state.db)
   └── Isolated Conveyor Debug UI (http://localhost:8765):
         ├── State DB: .conveyor/state.db (SQLite WAL: runs, stages, events, gate_verdicts, artifacts, approvals)

@@ -23,7 +23,7 @@ Before writing product code, we need:
 - **Strict Directory Ownership:** Separate `backend/`, `frontend/`, DevOps configs, and `tools/conveyor-ui/` across dedicated subagent skills to eliminate cross-domain regressions.
 - **Lifecycle Hooks (`.agents/hooks.json`):** Enforce branch and command safety deterministically at `PreToolUse` (`safety_guard.py`) and capture fast, fail-open telemetry at `PostToolUse` and `Stop` (`telemetry_logger.py`).
 - **Isolated Conveyor Debug Web UI (`tools/conveyor-ui/`, port `8765`):** Store Conveyor state in a local gitignored SQLite WAL database (`.conveyor/state.db`) and serve a lightweight FastAPI + SSE + React dark-mode dashboard completely decoupled from Ansiblete's product stack.
-- **Human-in-the-Loop Merges:** Passing runs stop at `PR_READY` and open a GitHub PR via `gh pr create`; failing runs after 3 retries halt as `NEEDS_HUMAN` with an escalation record in the Debug UI.
+- **Human-in-the-Loop Merges (`generate → PR to dev → human review → merge`):** Passing runs stop at `PR_READY` and open a GitHub PR targeting `dev` via `gh pr create --base dev`; failing runs after 3 retries halt as `NEEDS_HUMAN` with an escalation record in the Debug UI. Humans review and merge PRs into `dev` and promote `dev` → `main` for releases.
 
 ### 2. Ansiblete Target Product Stack
 - **Backend:** Python 3.12, FastAPI, Pydantic v2, async SQLAlchemy 2 + Alembic, PostgreSQL 16, `ansible-core`, `ansible-runner`, `ruamel.yaml`, `cryptography` (Fernet), `argon2-cffi`, `PyJWT`.
