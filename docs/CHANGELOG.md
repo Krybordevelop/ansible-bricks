@@ -7,6 +7,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [Unreleased]
 
 ### Added
+- **Epic 1 (`E1-T2`) — Database Models, Alembic Migrations & Auth/RBAC/PAT Backend:**
+  - Added async SQLAlchemy 2 ORM models and Alembic async migration `0001_initial_schema.py` creating all 7 PostgreSQL 16 core tables (`users`, `api_tokens`, `audit_logs`, `projects`, `credentials`, `playbook_runs`, `run_events`) plus `refresh_tokens`.
+  - Implemented Argon2id password hashing (`argon2-cffi`), HS256 JWT access tokens + HttpOnly `SameSite=Lax` refresh cookie rotation with family revocation on reuse (`/api/v1/auth/login`, `/refresh`, `/logout`, `/me`), and idempotent Bootstrap Admin startup hook + CLI.
+  - Implemented reusable server-side RBAC dependencies (`admin` > `operator` > `viewer`), Admin User Management endpoints (`/api/v1/users`), Personal Access Token CRUD (`/api/v1/tokens`, `ans_pat_...` HMAC-SHA256 hashed, constant-time verified), structured `{error_code, detail}` error handlers, and audit logging.
+  - Added 22 async `pytest` + `httpx` tests covering migrations, auth/refresh rotation, PAT lifecycle, RBAC 401/403 enforcement, and audit logs.
 - **Epic 1 (`E1-T1`) — Repository Skeleton, Docker Compose & CI Pipeline:**
   - Added [`docker-compose.yml`](../docker-compose.yml) (PostgreSQL 16 with healthcheck & named volumes, non-root FastAPI backend, non-root Nginx frontend reverse-proxy), [`docker-compose.dev.yml`](../docker-compose.dev.yml) hot-reload override, [`.env.example`](../.env.example), and [`deploy/nginx/default.conf`](../deploy/nginx/default.conf).
   - Added GitHub Actions CI workflow ([`.github/workflows/ci.yml`](../.github/workflows/ci.yml)) running backend (`ruff`, `mypy`, `pytest`), frontend (`tsc`, `eslint`, `vitest`, Playwright smoke), and Compose config validation.

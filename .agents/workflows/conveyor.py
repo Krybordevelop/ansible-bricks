@@ -25,7 +25,11 @@ from pathlib import Path
 # Workspace & SQLite State Store (self-contained; run_workflow forbids local imports)
 # ---------------------------------------------------------------------------
 
-REPO_ROOT = Path(WORKSPACES[0]) if WORKSPACES else Path.cwd()
+REPO_ROOT = (
+    Path.cwd()
+    if (Path.cwd() / ".agents").is_dir()
+    else (Path(WORKSPACES[0]) if WORKSPACES else Path.cwd())
+)
 CONVEYOR_DIR = REPO_ROOT / ".conveyor"
 DB_PATH = CONVEYOR_DIR / "state.db"
 ARTIFACTS_ROOT = CONVEYOR_DIR / "artifacts"

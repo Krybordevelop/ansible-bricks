@@ -20,7 +20,7 @@
 #### `E1-T1` — Repository Skeleton, Docker Compose & CI Pipeline
 - **Scope:** `devops`
 - **Dependencies:** `P0-T1`
-- **Status:** `PR_OPEN`
+- **Status:** `DONE`
 - **Acceptance Criteria:**
   - `docker-compose.yml` orchestrates `postgres` (PostgreSQL 16 with healthcheck & named volume), `backend` (FastAPI Python 3.12), and `frontend` (React 19 Vite dev / Nginx prod).
   - `.env.example` documents all required env vars (`DATABASE_URL`, `JWT_SECRET_KEY`, `FERNET_KEY`, `ANSIBLETE_PROJECTS_DIR`, `BOOTSTRAP_ADMIN_*`).
@@ -30,7 +30,7 @@
 #### `E1-T2` — Database Models, Alembic Migrations & Auth/RBAC/PAT Backend
 - **Scope:** `backend`
 - **Dependencies:** `E1-T1`
-- **Status:** `TODO`
+- **Status:** `PR_OPEN`
 - **Acceptance Criteria:**
   - Async SQLAlchemy 2 + Alembic migrations create `users`, `api_tokens`, `audit_logs`, `projects`, `credentials`, `playbook_runs`, `run_events`.
   - Argon2id password hashing (`argon2-cffi`), JWT access token + HttpOnly refresh cookie endpoints (`/api/v1/auth/login`, `/refresh`, `/logout`, `/me`).
