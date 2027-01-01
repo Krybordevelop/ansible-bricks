@@ -1,0 +1,14 @@
+{
+  "app": {
+    "name": "Ansiblete",
+    "tagline": "Self-hosted visual Ansible infrastructure & playbook workspace",
+    "badge": "Foundation Ready",
+    "description": "Repository skeleton, PostgreSQL 16 Docker Compose stack, CI pipeline, and strict i18n bootstrap are configured.",
+    "docsLink": "Open API Docs",
+    "stack": {
+      "backend": "FastAPI + PostgreSQL 16",
+      "frontend": "React 19 + TypeScript + Tailwind",
+      "i18n": "react-i18next (en)"
+    }
+  }
+}
