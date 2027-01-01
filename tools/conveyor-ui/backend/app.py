@@ -16,9 +16,10 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 try:
-    from . import db
+    from . import db, process_watch
 except ImportError:  # pragma: no cover - direct script execution fallback
     import db  # type: ignore[no-redef]
+    import process_watch  # type: ignore[no-redef]
 
 FRONTEND_DIST = Path(__file__).resolve().parents[1] / "frontend" / "dist"
 
@@ -159,6 +160,43 @@ def get_artifact_endpoint(artifact_path: str):
 
     mime, _ = mimetypes.guess_type(str(target))
     return FileResponse(path=str(target), media_type=mime or "application/octet-stream")
+
+
+@app.get("/api/processes")
+def get_processes_endpoint(
+    scope: Literal["workspace", "all"] = Query(default="workspace"),
+    search: str | None = Query(default=None),
+):
+    return process_watch.get_process_snapshot(scope=scope, search=search)
+
+
+@app.get("/api/processes/stream")
+async def stream_processes_endpoint(
+    request: Request,
+    scope: Literal["workspace", "all"] = Query(default="workspace"),
+    search: str | None = Query(default=None),
+    interval: float = Query(default=2.0, ge=0.5, le=10.0),
+):
+    async def snapshot_generator():
+        yield f"event: connected\ndata: {json.dumps({'scope': scope, 'interval': interval})}\n\n"
+        while True:
+            if await request.is_disconnected():
+                break
+            snapshot = await asyncio.to_thread(
+                process_watch.get_process_snapshot, scope=scope, search=search
+            )
+            yield f"event: snapshot\ndata: {json.dumps(snapshot)}\n\n"
+            await asyncio.sleep(interval)
+
+    return StreamingResponse(
+        snapshot_generator(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+            "X-Accel-Buffering": "no",
+        },
+    )
 
 
 @app.get("/api/events/stream")

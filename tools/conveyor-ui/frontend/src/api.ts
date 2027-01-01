@@ -1,4 +1,4 @@
-import type { EventItem, HealthResponse, RunDetail, RunsResponse } from './types';
+import type { EventItem, HealthResponse, ProcessSnapshot, RunDetail, RunsResponse } from './types';
 
 async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, init);
@@ -49,6 +49,20 @@ export function postApproval(
       }),
     }
   );
+}
+
+export function getProcesses(scope: 'workspace' | 'all' = 'workspace'): Promise<ProcessSnapshot> {
+  return fetchJson<ProcessSnapshot>(`/api/processes?scope=${encodeURIComponent(scope)}`);
+}
+
+export function formatUptime(seconds: number): string {
+  if (seconds < 60) return `${seconds}s`;
+  const mins = Math.floor(seconds / 60);
+  if (mins < 60) return `${mins}m ${seconds % 60}s`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return `${hrs}h ${mins % 60}m`;
+  const days = Math.floor(hrs / 24);
+  return `${days}d ${hrs % 24}h`;
 }
 
 export function formatTokens(n: number): string {

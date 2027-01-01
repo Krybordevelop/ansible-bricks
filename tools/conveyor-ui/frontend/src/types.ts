@@ -138,3 +138,82 @@ export interface HealthResponse {
   needs_human_count: number;
   timestamp: string;
 }
+
+export interface ProcessItem {
+  pid: number;
+  ppid: number;
+  name: string;
+  status: string;
+  category: 'conveyor' | 'agent' | 'browser' | 'build_test' | 'ansible' | 'git' | 'other';
+  cpu_percent: number;
+  memory_mb: number;
+  memory_percent: number;
+  uptime_seconds: number;
+  cwd: string;
+  cmdline: string;
+  in_repo: boolean;
+}
+
+export interface ActiveRunBrief {
+  id: string;
+  task_id: string;
+  branch_name: string;
+  scope: string;
+  status: RunStatus;
+  current_phase: string | null;
+  iteration: number;
+  max_iterations: number;
+  total_tokens: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ActiveStageBrief {
+  id: number;
+  run_id: string;
+  task_id: string;
+  phase_name: string;
+  stage_name: string;
+  iteration: number;
+  status: string;
+  agent_role: string | null;
+  total_tokens: number;
+  started_at: string;
+  finished_at: string | null;
+}
+
+export interface ProcessSnapshot {
+  timestamp: string;
+  scope: 'workspace' | 'all';
+  repo_root: string;
+  host: {
+    cpu_percent: number;
+    cpu_count: number;
+    memory_used_mb: number;
+    memory_total_mb: number;
+    memory_percent: number;
+    load_avg: number[];
+  };
+  summary: {
+    process_count: number;
+    in_repo_count: number;
+    active_runs_count: number;
+    active_stages_count: number;
+    categories: Record<string, number>;
+  };
+  conveyor: {
+    active_runs: ActiveRunBrief[];
+    active_stages: ActiveStageBrief[];
+    recent_activity: Array<{
+      id: number;
+      run_id: string | null;
+      source: string;
+      event_type: string;
+      level: string;
+      tool_name: string | null;
+      message: string;
+      created_at: string;
+    }>;
+  };
+  processes: ProcessItem[];
+}

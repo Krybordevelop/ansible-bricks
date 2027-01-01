@@ -25,6 +25,7 @@ if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
 import app as conveyor_app  # noqa: E402
+import process_watch  # noqa: E402
 import seed as conveyor_seed  # noqa: E402
 
 
@@ -268,3 +269,26 @@ def test_conveyor_ui_api_endpoints(tmp_path: Path, monkeypatch: pytest.MonkeyPat
     )
     assert r_override.status_code == 200
     assert r_override.json()["run"]["status"] == "PR_READY"
+
+
+def test_process_watch_api_and_secret_redaction(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setenv("CONVEYOR_DB_PATH", str(tmp_path / "proc_state.db"))
+    conveyor_seed.seed_sample_data(force=True)
+
+    # Secret redaction unit checks
+    redacted = process_watch.redact_cmdline("python3 run.py --token=ans_pat_supersecret123 password=hunter2")
+    assert "ans_pat_supersecret123" not in redacted
+    assert "hunter2" not in redacted
+    assert "[REDACTED]" in redacted
+    assert process_watch.classify_process("pytest", "pytest backend/tests") == "build_test"
+    assert process_watch.classify_process("python3", "uvicorn app:app --port 8765") == "conveyor"
+
+    client = TestClient(conveyor_app.app)
+    r_proc = client.get("/api/processes?scope=workspace")
+    assert r_proc.status_code == 200
+    body = r_proc.json()
+    assert body["scope"] == "workspace"
+    assert "host" in body and "cpu_count" in body["host"]
+    assert "summary" in body and "process_count" in body["summary"]
+    assert isinstance(body["processes"], list)
+    assert len(body["conveyor"]["active_runs"]) >= 1
