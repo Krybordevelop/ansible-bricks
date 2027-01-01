@@ -889,3 +889,135 @@ def remove_project_directory(projects_dir: str | Path, root_path: str | Path) ->
             detail="Failed to remove project directory.",
         ) from None
     return True
+
+
+def inspect_project_path(
+    project_root: str | Path,
+    relative_path: str,
+) -> Literal["missing", "file", "directory"]:
+    """Safely inspect a relative path inside project_root without following symlinks."""
+    raw_root = Path(project_root)
+    resolve_project_path(raw_root, relative_path, allow_root=False)
+    parts = _parse_relative_parts(relative_path, allow_empty=False)
+
+    try:
+        parent_fd = _open_dir_chain_nofollow(raw_root, parts[:-1], create_missing=False)
+    except AppError as exc:
+        if exc.error_code in (ErrorCode.PROJECT_FILE_NOT_FOUND, ErrorCode.PROJECT_PATH_INVALID):
+            return "missing"
+        raise
+
+    try:
+        try:
+            st = os.lstat(parts[-1], dir_fd=parent_fd)
+        except FileNotFoundError:
+            return "missing"
+        except OSError:
+            raise AppError(
+                status_code=500,
+                error_code=ErrorCode.PROJECT_FS_ERROR,
+                detail="Failed to inspect project path.",
+            ) from None
+
+        if stat.S_ISLNK(st.st_mode):
+            raise AppError(
+                status_code=403,
+                error_code=ErrorCode.PROJECT_PATH_TRAVERSAL,
+                detail="Symbolic links are not permitted within project paths.",
+            )
+        if stat.S_ISDIR(st.st_mode):
+            return "directory"
+        if stat.S_ISREG(st.st_mode):
+            return "file"
+        raise AppError(
+            status_code=400,
+            error_code=ErrorCode.PROJECT_PATH_INVALID,
+            detail="Unsupported filesystem entry type.",
+        )
+    finally:
+        os.close(parent_fd)
+
+
+def assert_no_symlinks_in_tree(
+    project_root: str | Path,
+    relative_path: str = "",
+    *,
+    max_depth: int = DEFAULT_MAX_WALK_DEPTH,
+) -> None:
+    """Verify that a path (and all descendants if a directory) contains no symbolic links."""
+    raw_root = Path(project_root)
+    resolve_project_path(raw_root, relative_path, allow_root=True)
+    parts = _parse_relative_parts(relative_path, allow_empty=True)
+
+    if parts:
+        kind = inspect_project_path(raw_root, "/".join(parts))
+        if kind != "directory":
+            return
+
+    try:
+        target_fd = _open_dir_chain_nofollow(raw_root, parts, create_missing=False)
+    except AppError as exc:
+        if exc.error_code == ErrorCode.PROJECT_FILE_NOT_FOUND:
+            return
+        raise
+
+    def _scan_dir(dir_fd: int, depth: int) -> None:
+        if depth > max_depth:
+            raise AppError(
+                status_code=403,
+                error_code=ErrorCode.PROJECT_PATH_TRAVERSAL,
+                detail=(f"Directory nesting depth exceeds maximum allowed limit ({max_depth})."),
+            )
+        try:
+            names = os.listdir(dir_fd)
+        except OSError:
+            raise AppError(
+                status_code=500,
+                error_code=ErrorCode.PROJECT_FS_ERROR,
+                detail="Failed to scan project directory.",
+            ) from None
+
+        for name in names:
+            try:
+                st = os.lstat(name, dir_fd=dir_fd)
+            except FileNotFoundError:
+                continue
+            except OSError:
+                raise AppError(
+                    status_code=500,
+                    error_code=ErrorCode.PROJECT_FS_ERROR,
+                    detail="Failed to inspect project directory entry.",
+                ) from None
+
+            if stat.S_ISLNK(st.st_mode):
+                raise AppError(
+                    status_code=403,
+                    error_code=ErrorCode.PROJECT_PATH_TRAVERSAL,
+                    detail="Symbolic links are not permitted within project paths.",
+                )
+            if stat.S_ISDIR(st.st_mode):
+                try:
+                    child_fd = os.open(name, _OPEN_DIR_FLAGS, dir_fd=dir_fd)
+                except OSError as exc:
+                    if exc.errno == errno.ELOOP:
+                        raise AppError(
+                            status_code=403,
+                            error_code=ErrorCode.PROJECT_PATH_TRAVERSAL,
+                            detail="Symbolic links are not permitted within project paths.",
+                        ) from None
+                    if exc.errno == errno.ENOENT:
+                        continue
+                    raise AppError(
+                        status_code=500,
+                        error_code=ErrorCode.PROJECT_FS_ERROR,
+                        detail="Failed to open project subdirectory.",
+                    ) from None
+                try:
+                    _scan_dir(child_fd, depth + 1)
+                finally:
+                    os.close(child_fd)
+
+    try:
+        _scan_dir(target_fd, 0)
+    finally:
+        os.close(target_fd)

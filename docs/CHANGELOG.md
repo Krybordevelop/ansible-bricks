@@ -7,6 +7,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [Unreleased]
 
 ### Added
+- **Root Documentation (`README.md`):**
+  - Added [`README.md`](../README.md) covering Ansiblete's architecture, tech stack, Docker/Podman Compose setup, local dev run guide, Conveyor Debug UI launcher, testing commands, and `PR → dev` workflow.
+- **Epic 2 (`E2-T2`) — Inventory Parser, Effective Variables Precedence Engine & Inventory YAML CRUD:**
+  - Implemented safe async `ansible-inventory --list` topology parser (`GET /api/v1/projects/{project_id}/inventory`) using `asyncio.create_subprocess_exec`, isolated minimal `ANSIBLE_CONFIG`, `ANSIBLE_INVENTORY_ENABLED=yaml,ini`, and two-phase preflight identifier validation before enabling `host_group_vars`.
+  - Implemented 6-layer Effective Variables Precedence & Provenance Engine (`GET /api/v1/projects/{project_id}/inventory/hosts/{host}/vars` and `.../groups/{group}/vars`) tracing `group_vars/all` → inline `all` → `group_vars/<group>` (parent-to-child) → inline `<group>` → inline `<host>` → `host_vars/<host>` with full override chains.
+  - Implemented comment-preserving `ruamel.yaml` Inventory/GroupVars/HostVars CRUD routes strictly routed through `ProjectFileService` `O_NOFOLLOW` guards, RBAC (`Viewer`+ read, `Operator`+ write), and key-only sanitized audit logging.
+  - Expanded backend test suite to 76 passing async tests (`ruff`, `mypy` strict across 37 files clean).
 - **Epic 2 (`E2-T1`) — Multi-Project CRUD, Path-Traversal Guarded File Service & Fernet-Encrypted SSH Credentials:**
   - Implemented strict slug validation and Multi-Project CRUD API (`/api/v1/projects`) initializing standard Ansible directories (`inventory/`, `group_vars/`, `host_vars/`, `playbooks/`, `roles/`, `ansible.cfg`, starter `inventory/hosts.yml` & `group_vars/all.yml`) under `ANSIBLETE_PROJECTS_DIR/<slug>`.
   - Implemented `ProjectFileService` with canonical path resolution and fd-based `O_DIRECTORY|O_NOFOLLOW` traversal/write/delete guards blocking `..`, absolute escapes, null bytes, and symlink/TOCTOU races, plus guarded `/api/v1/projects/{project_id}/files*` endpoints.

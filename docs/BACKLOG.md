@@ -58,7 +58,7 @@
 #### `E2-T1` — Multi-Project CRUD & Path-Traversal Guarded File Service
 - **Scope:** `backend`
 - **Dependencies:** `E1-T2`
-- **Status:** `PR_OPEN`
+- **Status:** `DONE`
 - **Acceptance Criteria:**
   - CRUD endpoints (`/api/v1/projects`) creating/registering standard Ansible directories (`inventory/`, `group_vars/`, `host_vars/`, `playbooks/`, `roles/`, `ansible.cfg`).
   - Strict canonical path guard rejecting `..`, absolute escapes, and symlink traversal outside `project_root`.
@@ -69,7 +69,7 @@
 #### `E2-T2` — Inventory Parser, Effective Variables Precedence Engine & Inventory YAML CRUD
 - **Scope:** `backend`
 - **Dependencies:** `E2-T1`
-- **Status:** `TODO`
+- **Status:** `PR_OPEN`
 - **Acceptance Criteria:**
   - Safe `ansible-inventory --list` execution (no `shell=True`) returning structured groups, parent-child edges, hosts, and variables.
   - **Effective Variables Inspector API** (`/api/v1/projects/{id}/inventory/hosts/{host}/vars`) returning final merged variables AND exact source provenance chain (`all` → `group_vars/<group>` → inventory inline → `host_vars/<host>`).
