@@ -10,7 +10,9 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.v1.audit import router as audit_router
 from app.api.v1.auth import router as auth_router
+from app.api.v1.credentials import router as credentials_router
 from app.api.v1.health import router as health_router
+from app.api.v1.projects import router as projects_router
 from app.api.v1.tokens import router as tokens_router
 from app.api.v1.users import router as users_router
 from app.core.config import get_settings
@@ -60,6 +62,8 @@ def create_app() -> FastAPI:
     application.include_router(users_router, prefix=settings.api_v1_prefix)
     application.include_router(tokens_router, prefix=settings.api_v1_prefix)
     application.include_router(audit_router, prefix=settings.api_v1_prefix)
+    application.include_router(projects_router, prefix=settings.api_v1_prefix)
+    application.include_router(credentials_router, prefix=settings.api_v1_prefix)
     return application
 
 

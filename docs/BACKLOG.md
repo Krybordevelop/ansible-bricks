@@ -43,7 +43,7 @@
 #### `E1-T3` — i18n App Shell, Auth UI, User Management & PAT Settings
 - **Scope:** `frontend`
 - **Dependencies:** `E1-T2`
-- **Status:** `PR_OPEN`
+- **Status:** `DONE`
 - **Acceptance Criteria:**
   - React 19 + TypeScript strict + Tailwind + shadcn/ui application shell with sidebar navigation, top bar, project switcher placeholder, and user menu.
   - `react-i18next` configured with English (`en`) locale bundles; zero hardcoded UI strings.
@@ -58,7 +58,7 @@
 #### `E2-T1` — Multi-Project CRUD & Path-Traversal Guarded File Service
 - **Scope:** `backend`
 - **Dependencies:** `E1-T2`
-- **Status:** `TODO`
+- **Status:** `PR_OPEN`
 - **Acceptance Criteria:**
   - CRUD endpoints (`/api/v1/projects`) creating/registering standard Ansible directories (`inventory/`, `group_vars/`, `host_vars/`, `playbooks/`, `roles/`, `ansible.cfg`).
   - Strict canonical path guard rejecting `..`, absolute escapes, and symlink traversal outside `project_root`.

@@ -22,6 +22,11 @@ class Settings(BaseSettings):
     app_version: str = "0.1.0"
     api_v1_prefix: str = "/api/v1"
     projects_dir: str = Field(default="/var/lib/ansiblete/projects", alias="ANSIBLETE_PROJECTS_DIR")
+    project_file_max_bytes: int = Field(
+        default=1_048_576,
+        ge=1024,
+        alias="ANSIBLETE_MAX_FILE_SIZE_BYTES",
+    )
     cors_origins_raw: str = Field(
         default="http://localhost:8080,http://localhost:5173",
         alias="CORS_ORIGINS",
