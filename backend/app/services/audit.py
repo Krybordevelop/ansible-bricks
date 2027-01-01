@@ -15,6 +15,14 @@ _SENSITIVE_METADATA_KEYS: frozenset[str] = frozenset(
         "password_hash",
         "secret",
         "encrypted_secret",
+        "new_secret",
+        "ssh_key",
+        "ssh_password",
+        "become_password",
+        "vault_password",
+        "passphrase",
+        "plaintext",
+        "ciphertext",
         "token",
         "access_token",
         "refresh_token",
@@ -26,6 +34,16 @@ _SENSITIVE_METADATA_KEYS: frozenset[str] = frozenset(
 )
 
 
+def _sanitize_value(value: Any) -> Any:
+    if isinstance(value, dict):
+        return _sanitize_metadata(value)
+    if isinstance(value, list):
+        return [_sanitize_value(item) for item in value]
+    if isinstance(value, tuple):
+        return [_sanitize_value(item) for item in value]
+    return value
+
+
 def _sanitize_metadata(metadata: dict[str, Any] | None) -> dict[str, Any] | None:
     if metadata is None:
         return None
@@ -33,10 +51,7 @@ def _sanitize_metadata(metadata: dict[str, Any] | None) -> dict[str, Any] | None
     for key, value in metadata.items():
         if key.lower() in _SENSITIVE_METADATA_KEYS:
             continue
-        if isinstance(value, dict):
-            sanitized[key] = _sanitize_metadata(value)
-        else:
-            sanitized[key] = value
+        sanitized[key] = _sanitize_value(value)
     return sanitized
 
 

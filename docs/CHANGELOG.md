@@ -7,6 +7,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [Unreleased]
 
 ### Added
+- **Epic 2 (`E2-T1`) — Multi-Project CRUD, Path-Traversal Guarded File Service & Fernet-Encrypted SSH Credentials:**
+  - Implemented strict slug validation and Multi-Project CRUD API (`/api/v1/projects`) initializing standard Ansible directories (`inventory/`, `group_vars/`, `host_vars/`, `playbooks/`, `roles/`, `ansible.cfg`, starter `inventory/hosts.yml` & `group_vars/all.yml`) under `ANSIBLETE_PROJECTS_DIR/<slug>`.
+  - Implemented `ProjectFileService` with canonical path resolution and fd-based `O_DIRECTORY|O_NOFOLLOW` traversal/write/delete guards blocking `..`, absolute escapes, null bytes, and symlink/TOCTOU races, plus guarded `/api/v1/projects/{project_id}/files*` endpoints.
+  - Implemented Fernet encryption service (`backend/app/services/crypto.py`) with `0600` ephemeral secret file context manager and metadata-only Credentials CRUD API (`/api/v1/credentials`) supporting `ssh_key`, `ssh_password`, `become_password`, and `vault_password` with zero secret leakage.
+  - Enforced server-side RBAC (`Admin` mutations, `Operator`+ project file writes, `Viewer`+ non-secret reads), recursive audit log secret scrubbing, and expanded backend test suite to 65 passing async tests.
 - **Epic 1 (`E1-T3`) — i18n App Shell, Auth UI, User Management & PAT Settings:**
   - Built responsive dark-mode React 19 application shell (`AppShell`) with collapsible sidebar, project switcher placeholder, user role badge, and sign-out action.
   - Configured strict `react-i18next` localization across 5 English locale bundles (`common`, `auth`, `users`, `tokens`, `errors`) with zero hardcoded UI strings and full backend `error_code` translation mapping.

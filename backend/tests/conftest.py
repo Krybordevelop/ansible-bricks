@@ -4,8 +4,10 @@ from __future__ import annotations
 
 from collections.abc import AsyncIterator
 from dataclasses import dataclass
+from pathlib import Path
 
 import pytest
+from cryptography.fernet import Fernet
 from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
@@ -24,9 +26,13 @@ def anyio_backend() -> str:
 
 
 @pytest.fixture
-def test_settings() -> Settings:
+def test_settings(tmp_path: Path) -> Settings:
+    projects_dir = tmp_path / "projects"
+    projects_dir.mkdir(parents=True, exist_ok=True)
     return Settings(
         database_url="sqlite+aiosqlite:///:memory:",
+        projects_dir=str(projects_dir),
+        fernet_key=Fernet.generate_key().decode("ascii"),
         jwt_secret_key="test-jwt-secret-key-with-sufficient-entropy-for-hs256-tests",
         pat_hash_pepper="test-pat-hash-pepper-value-for-hmac-sha256",
         jwt_access_ttl_minutes=15,
