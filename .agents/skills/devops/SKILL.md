@@ -43,4 +43,4 @@ Handles infrastructure, containerization, CI/CD, and runtime configuration for *
    - `gate-code-review` (`.agents/skills/gate-code-review/SKILL.md`)
    - `gate-security` (`.agents/skills/gate-security/SKILL.md`)
    Fix any blockers (up to 3 iterations). If blockers persist, halt and escalate to the user.
-5. Update `docs/CHANGELOG.md` and `docs/BACKLOG.md`, commit with `devops(<scope>): ...`, push the branch, and open a PR targeting `dev` via `gh pr create --base dev` for human review & merge.
+5. Update `docs/CHANGELOG.md` and `docs/BACKLOG.md`, commit with `devops(<scope>): ...`, push the branch with `git push -u origin <branch>`, and provide the direct GitHub PR link targeting `dev` (`https://github.com/Krybordevelop/ansible-bricks/compare/dev...<branch>?expand=1`, or run `gh pr create --base dev` if authenticated) for human review & merge.
