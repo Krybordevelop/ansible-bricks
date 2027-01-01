@@ -1,32 +1,70 @@
 import { expect, test } from '@playwright/test';
+import {
+  attachHealthMonitor,
+  maybeCaptureScreenshot,
+  setupMockApi,
+} from './helpers/mock-api';
 
-test('bootstrap shell renders without console, page, or network errors', async ({ page }) => {
-  const consoleErrors: string[] = [];
-  const pageErrors: string[] = [];
-  const failedRequests: string[] = [];
+test.describe('App shell, login flow, and unauthenticated redirect', () => {
+  test('redirects unauthenticated root request cleanly to /login', async ({ page }) => {
+    const health = attachHealthMonitor(page, { allowExpected401Refresh: true });
+    await setupMockApi(page, null);
 
-  page.on('console', (msg) => {
-    if (msg.type() === 'error') {
-      consoleErrors.push(msg.text());
-    }
-  });
-  page.on('pageerror', (err) => {
-    pageErrors.push(err.message);
-  });
-  page.on('requestfailed', (req) => {
-    failedRequests.push(`${req.method()} ${req.url()} (${req.failure()?.errorText ?? 'failed'})`);
-  });
-  page.on('response', (res) => {
-    if (res.status() >= 400) {
-      failedRequests.push(`${res.status()} ${res.url()}`);
-    }
+    await page.goto('/');
+    await expect(page).toHaveURL(/\/login$/);
+    await expect(page.getByRole('heading', { name: 'Sign in to Ansiblete' })).toBeVisible();
+
+    await maybeCaptureScreenshot(page, '01-login-desktop.png');
+    health.assertClean();
   });
 
-  await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Ansiblete' })).toBeVisible();
-  await expect(page.getByText('Foundation Ready')).toBeVisible();
+  test('signs in as Admin, navigates shell landmarks and placeholders, and signs out cleanly', async ({
+    page,
+  }) => {
+    const health = attachHealthMonitor(page);
+    await setupMockApi(page, null);
 
-  expect(consoleErrors).toEqual([]);
-  expect(pageErrors).toEqual([]);
-  expect(failedRequests).toEqual([]);
+    await page.goto('/login');
+    await expect(page.getByRole('heading', { name: 'Sign in to Ansiblete' })).toBeVisible();
+
+    await page.getByLabel('Username or email').fill('admin');
+    await page.getByLabel('Password', { exact: true }).fill('AnsibletePass123!');
+    await page.getByRole('button', { name: 'Sign in' }).click();
+
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.getByRole('heading', { name: 'Welcome back, admin' })).toBeVisible();
+
+    // Verify semantic landmarks and header chrome
+    await expect(page.locator('nav[aria-label="Primary navigation"]')).toBeVisible();
+    await expect(page.locator('header')).toBeVisible();
+    await expect(page.locator('main#main-content')).toBeVisible();
+    await expect(page.getByLabel('Active project')).toBeDisabled();
+
+    // Verify zero tokens written to Web Storage
+    const storageCheck = await page.evaluate(() => ({
+      localLen: window.localStorage.length,
+      sessionLen: window.sessionStorage.length,
+    }));
+    expect(storageCheck).toEqual({ localLen: 0, sessionLen: 0 });
+
+    await maybeCaptureScreenshot(page, '02-dashboard-admin-desktop.png');
+
+    // Navigate to a workspace placeholder and collapse/expand sidebar
+    const nav = page.locator('nav[aria-label="Primary navigation"]');
+    await nav.getByRole('link', { name: 'Projects', exact: true }).click();
+    await expect(page).toHaveURL(/\/projects$/);
+    await expect(page.getByRole('heading', { name: 'Projects' })).toBeVisible();
+    await expect(page.getByText('Coming Soon')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Collapse sidebar' }).click();
+    await expect(page.getByRole('button', { name: 'Expand sidebar' })).toBeVisible();
+    await page.getByRole('button', { name: 'Expand sidebar' }).click();
+
+    // Sign out
+    await page.getByRole('button', { name: 'Sign out' }).click();
+    await expect(page).toHaveURL(/\/login$/);
+    await expect(page.getByRole('heading', { name: 'Sign in to Ansiblete' })).toBeVisible();
+
+    health.assertClean();
+  });
 });

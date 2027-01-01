@@ -9,7 +9,7 @@ Expected `args` keys:
   - scope (str): "backend" | "frontend" | "both".
   - max_fix_iterations (int, optional): Auto-fix cap (default 3).
   - guidance (str, optional): Human guidance injected when retrying an escalated run.
-  - max_tokens (int, optional): Token budget cap (default 2_500_000).
+  - max_tokens (int, optional): Token budget cap (default 12_000_000; includes cache_read_tokens).
   - max_agents (int, optional): Distinct agent cap (default 30).
   - max_seconds (int, optional): Wall-clock timeout in seconds (default 3600).
 """
@@ -758,7 +758,7 @@ Do NOT modify source files during planning. Return the contract JSON via `finish
     }
 
 
-max_tokens_cap = int(args.get("max_tokens", 2_500_000))
+max_tokens_cap = int(args.get("max_tokens", 12_000_000))
 max_agents_cap = int(args.get("max_agents", 30))
 max_seconds_cap = int(args.get("max_seconds", 3600))
 

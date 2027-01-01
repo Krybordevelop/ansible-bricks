@@ -30,7 +30,7 @@
 #### `E1-T2` — Database Models, Alembic Migrations & Auth/RBAC/PAT Backend
 - **Scope:** `backend`
 - **Dependencies:** `E1-T1`
-- **Status:** `PR_OPEN`
+- **Status:** `DONE`
 - **Acceptance Criteria:**
   - Async SQLAlchemy 2 + Alembic migrations create `users`, `api_tokens`, `audit_logs`, `projects`, `credentials`, `playbook_runs`, `run_events`.
   - Argon2id password hashing (`argon2-cffi`), JWT access token + HttpOnly refresh cookie endpoints (`/api/v1/auth/login`, `/refresh`, `/logout`, `/me`).
@@ -43,7 +43,7 @@
 #### `E1-T3` — i18n App Shell, Auth UI, User Management & PAT Settings
 - **Scope:** `frontend`
 - **Dependencies:** `E1-T2`
-- **Status:** `TODO`
+- **Status:** `PR_OPEN`
 - **Acceptance Criteria:**
   - React 19 + TypeScript strict + Tailwind + shadcn/ui application shell with sidebar navigation, top bar, project switcher placeholder, and user menu.
   - `react-i18next` configured with English (`en`) locale bundles; zero hardcoded UI strings.

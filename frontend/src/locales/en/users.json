@@ -1,0 +1,85 @@
+{
+  "page": {
+    "title": "User Management",
+    "subtitle": "Manage local user accounts, RBAC role assignments, and active session access.",
+    "totalCount": "{{count}} total",
+    "createButton": "Create user"
+  },
+  "filters": {
+    "searchLabel": "Search users",
+    "searchPlaceholder": "Filter by username or email...",
+    "roleLabel": "Role",
+    "roleAll": "All roles",
+    "statusLabel": "Status",
+    "statusAll": "All statuses",
+    "statusActive": "Active only",
+    "statusInactive": "Inactive only"
+  },
+  "table": {
+    "caption": "Local user accounts",
+    "columns": {
+      "username": "Username",
+      "email": "Email",
+      "role": "Role",
+      "status": "Status",
+      "createdAt": "Created",
+      "actions": "Actions"
+    },
+    "currentUserBadge": "You",
+    "emptyTitle": "No matching users found",
+    "emptyDescription": "Try adjusting your search or filter criteria, or create a new user account.",
+    "editAction": "Edit",
+    "deactivateAction": "Deactivate",
+    "selfDeactivateTooltip": "You cannot deactivate your own administrator account.",
+    "alreadyInactiveTooltip": "This user account is already inactive."
+  },
+  "createModal": {
+    "title": "Create user account",
+    "description": "Provision a new local user with an Argon2id-hashed password and assigned RBAC role.",
+    "usernameLabel": "Username",
+    "usernamePlaceholder": "jane.doe",
+    "usernameHint": "3 to 64 characters: letters, numbers, dots, underscores, or hyphens.",
+    "emailLabel": "Email address",
+    "emailPlaceholder": "jane.doe@example.com",
+    "passwordLabel": "Initial password",
+    "passwordPlaceholder": "Minimum 10 characters",
+    "passwordHint": "Must be between 10 and 128 characters.",
+    "roleLabel": "Role",
+    "activeLabel": "Account is active",
+    "submit": "Create user",
+    "submitting": "Creating user..."
+  },
+  "editModal": {
+    "title": "Edit user",
+    "description": "Update account details for {{username}}.",
+    "emailLabel": "Email address",
+    "roleLabel": "Role",
+    "activeLabel": "Account is active",
+    "passwordLabel": "Reset password (optional)",
+    "passwordPlaceholder": "Leave blank to keep current password",
+    "passwordHint": "Setting a new password revokes all active browser sessions for this user.",
+    "selfProtectionNotice": "Role and active status cannot be lowered or disabled on your own administrator account.",
+    "submit": "Save changes",
+    "submitting": "Saving changes..."
+  },
+  "deactivateModal": {
+    "title": "Deactivate user account",
+    "description": "Are you sure you want to deactivate {{username}}?",
+    "warning": "This immediately marks the account inactive and revokes all active refresh sessions and personal access tokens.",
+    "confirm": "Deactivate user",
+    "submitting": "Deactivating..."
+  },
+  "validation": {
+    "usernameRequired": "Username is required.",
+    "usernameLength": "Username must be between 3 and 64 characters.",
+    "usernamePattern": "Username may only contain letters, numbers, dots, underscores, and hyphens.",
+    "emailInvalid": "Enter a valid email address.",
+    "passwordMinLength": "Password must be at least 10 characters long.",
+    "passwordMaxLength": "Password must be 128 characters or fewer."
+  },
+  "toasts": {
+    "created": "User {{username}} was created.",
+    "updated": "User {{username}} was updated.",
+    "deactivated": "User {{username}} was deactivated."
+  }
+}
