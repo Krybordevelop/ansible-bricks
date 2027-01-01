@@ -8,6 +8,7 @@ import {
   Layers,
   RefreshCw,
   Search,
+  Server,
   ShieldCheck,
   Terminal,
 } from 'lucide-react';
@@ -18,9 +19,10 @@ import { StageGraph } from './components/StageGraph';
 import { GatesPanel } from './components/GatesPanel';
 import { EventStreamPanel } from './components/EventStreamPanel';
 import { EscalationPanel } from './components/EscalationPanel';
+import { ProcessWatchPanel } from './components/ProcessWatchPanel';
 
 const STATUS_FILTERS = ['ALL', 'RUNNING', 'FIX_LOOP', 'NEEDS_HUMAN', 'PR_READY', 'MERGED', 'FAILED'];
-type DetailTab = 'pipeline' | 'gates' | 'logs' | 'escalation';
+type DetailTab = 'pipeline' | 'gates' | 'logs' | 'escalation' | 'processes';
 
 export function App() {
   const [health, setHealth] = useState<HealthResponse | null>(null);
@@ -137,6 +139,19 @@ export function App() {
           </div>
 
           <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setActiveTab('processes')}
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${
+                activeTab === 'processes'
+                  ? 'border-sky-500/50 bg-sky-500/20 text-sky-200'
+                  : 'border-slate-800 bg-slate-900 text-slate-300 hover:border-slate-700 hover:text-white'
+              }`}
+            >
+              <Server className="h-3.5 w-3.5 text-sky-400" />
+              Process Watch
+            </button>
+
             <button
               type="button"
               onClick={() => {
@@ -325,6 +340,7 @@ export function App() {
                   { id: 'pipeline', label: 'Pipeline & Stages', icon: Layers },
                   { id: 'gates', label: 'Quality Gates & Artifacts', icon: ShieldCheck },
                   { id: 'logs', label: 'Live Event Stream', icon: Terminal },
+                  { id: 'processes', label: 'Process Watch', icon: Server },
                   {
                     id: 'escalation',
                     label:
@@ -367,6 +383,14 @@ export function App() {
                   scopeRunId={runDetail.id}
                 />
               )}
+              {activeTab === 'processes' && (
+                <ProcessWatchPanel
+                  onSelectRun={(id) => {
+                    setSelectedRunId(id);
+                    setActiveTab('pipeline');
+                  }}
+                />
+              )}
               {activeTab === 'escalation' && (
                 <EscalationPanel
                   run={runDetail}
@@ -377,6 +401,13 @@ export function App() {
                 />
               )}
             </>
+          ) : activeTab === 'processes' ? (
+            <ProcessWatchPanel
+              onSelectRun={(id) => {
+                setSelectedRunId(id);
+                setActiveTab('pipeline');
+              }}
+            />
           ) : (
             <div className="space-y-4">
               <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-8 text-center">
