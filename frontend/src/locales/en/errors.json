@@ -1,0 +1,30 @@
+{
+  "codes": {
+    "AUTH_INVALID_CREDENTIALS": "Invalid username/email or password.",
+    "AUTH_TOKEN_MISSING": "Authentication credentials were not provided.",
+    "AUTH_TOKEN_INVALID": "Your session token is invalid. Please sign in again.",
+    "AUTH_TOKEN_EXPIRED": "Your session has expired. Please sign in again.",
+    "AUTH_REFRESH_MISSING": "Your session could not be restored. Please sign in.",
+    "AUTH_REFRESH_INVALID": "Your session is no longer valid. Please sign in again.",
+    "AUTH_REFRESH_EXPIRED": "Your session has expired. Please sign in again.",
+    "AUTH_REFRESH_REUSED": "Session security check failed. Please sign in again.",
+    "AUTH_USER_INACTIVE": "Your account is inactive. Contact an administrator.",
+    "AUTH_INSUFFICIENT_ROLE": "You do not have sufficient permissions for this action.",
+    "PAT_INVALID": "The personal access token is invalid.",
+    "PAT_EXPIRED": "The personal access token has expired.",
+    "PAT_REVOKED": "The personal access token has been revoked.",
+    "PAT_NOT_FOUND": "The requested personal access token was not found.",
+    "PAT_FORBIDDEN": "You do not have permission to manage this personal access token.",
+    "USER_NOT_FOUND": "The requested user account was not found.",
+    "USER_CONFLICT": "A user with this username or email already exists.",
+    "USER_SELF_ACTION_FORBIDDEN": "You cannot deactivate or demote your own administrator account.",
+    "VALIDATION_ERROR": "Please check the highlighted input fields and try again.",
+    "INTERNAL_SERVER_ERROR": "An unexpected server error occurred. Please try again shortly.",
+    "BAD_REQUEST": "The request could not be processed. Please review your input.",
+    "NOT_FOUND": "The requested resource could not be found.",
+    "METHOD_NOT_ALLOWED": "This action is not supported on the requested endpoint.",
+    "CONFLICT": "This change conflicts with existing data.",
+    "NETWORK_ERROR": "Unable to reach the server. Check your connection and try again.",
+    "UNKNOWN_ERROR": "Something went wrong. Please try again."
+  }
+}

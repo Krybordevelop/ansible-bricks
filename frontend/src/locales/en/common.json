@@ -2,13 +2,120 @@
   "app": {
     "name": "Ansiblete",
     "tagline": "Self-hosted visual Ansible infrastructure & playbook workspace",
-    "badge": "Foundation Ready",
-    "description": "Repository skeleton, PostgreSQL 16 Docker Compose stack, CI pipeline, and strict i18n bootstrap are configured.",
     "docsLink": "Open API Docs",
-    "stack": {
-      "backend": "FastAPI + PostgreSQL 16",
-      "frontend": "React 19 + TypeScript + Tailwind",
-      "i18n": "react-i18next (en)"
+    "loadingSession": "Restoring your session..."
+  },
+  "a11y": {
+    "skipToContent": "Skip to main content",
+    "mainNav": "Primary navigation",
+    "openSidebar": "Open navigation menu",
+    "closeSidebar": "Close navigation menu",
+    "collapseSidebar": "Collapse sidebar",
+    "expandSidebar": "Expand sidebar",
+    "closeDialog": "Close dialog",
+    "dismissNotification": "Dismiss notification",
+    "loading": "Loading"
+  },
+  "nav": {
+    "overview": "Overview",
+    "projects": "Projects",
+    "inventory": "Inventory",
+    "playbooks": "Playbooks",
+    "runs": "Runs",
+    "users": "Users",
+    "tokens": "API Tokens",
+    "sectionWorkspace": "Workspace",
+    "sectionAdmin": "Administration",
+    "sectionSettings": "Settings"
+  },
+  "header": {
+    "projectSwitcherLabel": "Active project",
+    "projectSwitcherPlaceholder": "No project selected",
+    "projectSwitcherComingSoon": "Epic 2",
+    "signedInAs": "Signed in as",
+    "signOut": "Sign out",
+    "signingOut": "Signing out..."
+  },
+  "roles": {
+    "admin": "Admin",
+    "operator": "Operator",
+    "viewer": "Viewer"
+  },
+  "status": {
+    "active": "Active",
+    "inactive": "Inactive",
+    "revoked": "Revoked",
+    "expired": "Expired"
+  },
+  "actions": {
+    "save": "Save changes",
+    "saving": "Saving...",
+    "cancel": "Cancel",
+    "create": "Create",
+    "creating": "Creating...",
+    "edit": "Edit",
+    "delete": "Delete",
+    "confirm": "Confirm",
+    "close": "Close",
+    "done": "Done",
+    "copy": "Copy",
+    "copied": "Copied",
+    "retry": "Try again",
+    "clearFilters": "Clear filters",
+    "backToOverview": "Back to Overview"
+  },
+  "dashboard": {
+    "title": "Workspace Overview",
+    "welcome": "Welcome back, {{username}}",
+    "subtitle": "Manage access, personal tokens, and prepare your Ansible infrastructure workspace.",
+    "roleCardTitle": "Current Access Level",
+    "roleSummary": {
+      "admin": "Full administrative access to user accounts, roles, personal access tokens, and upcoming project & credential settings.",
+      "operator": "Operational access to manage personal access tokens and upcoming inventory editing and playbook execution.",
+      "viewer": "Read-only workspace access plus management of your own personal access tokens."
+    },
+    "quickActionsTitle": "Quick Actions",
+    "manageTokensTitle": "Personal Access Tokens",
+    "manageTokensDesc": "Generate and revoke scoped API tokens for automation scripts and CLI tooling.",
+    "manageUsersTitle": "User Management",
+    "manageUsersDesc": "Create accounts, assign RBAC roles, reset passwords, and deactivate inactive users.",
+    "apiDocsTitle": "OpenAPI Reference",
+    "apiDocsDesc": "Inspect live REST endpoints, authentication headers, and request schemas.",
+    "roadmapTitle": "Upcoming Workspace Modules",
+    "roadmapBadge": "Coming Soon"
+  },
+  "placeholders": {
+    "comingSoonBadge": "Coming Soon",
+    "projects": {
+      "title": "Projects",
+      "description": "Register and switch between local Ansible project directories with isolated inventories, playbooks, and credentials.",
+      "epic": "Planned for Epic 2"
+    },
+    "inventory": {
+      "title": "Inventory Visualizer",
+      "description": "Explore interactive Group-to-Host topology graphs and inspect effective variable precedence across all, group_vars, and host_vars.",
+      "epic": "Planned for Epic 2"
+    },
+    "playbooks": {
+      "title": "Playbook Constructor",
+      "description": "Build and edit playbooks in a 3-pane bidirectional visual graph and lossless YAML editor powered by React Flow and CodeMirror.",
+      "epic": "Planned for Epic 3"
+    },
+    "runs": {
+      "title": "Playbook Runs",
+      "description": "Launch ansible-runner executions with live graph node status overlays, check/diff modes, and per-host stdout inspection.",
+      "epic": "Planned for Epic 4"
     }
+  },
+  "accessDenied": {
+    "badge": "Access Denied",
+    "title": "You do not have permission to view this page",
+    "description": "Your current account role does not include access to this administrative section.",
+    "requiredRole": "Required role: {{role}}"
+  },
+  "notFound": {
+    "badge": "404",
+    "title": "Page not found",
+    "description": "The page you requested does not exist or may have been moved."
   }
 }
