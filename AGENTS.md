@@ -20,7 +20,7 @@ The primary Antigravity agent acts as the **Orchestrator**. It does **not** bypa
 5. **Human-in-the-Loop GitHub PRs (`generate → PR to dev → human review → merge`):**
    - **NEVER push directly to `main`, `master`, or `dev`** (hard-blocked by `.agents/hooks/safety_guard.py`).
    - Always branch feature/fix/devops work from up-to-date `dev` (`feat/<slug>`, `fix/<slug>`, `devops/<slug>`, `chore/<slug>`).
-   - Once gates pass and documentation is updated, push the feature branch and open a Pull Request targeting **`--base dev`** via `gh pr create --base dev` using `.github/pull_request_template.md`. A human reviews and merges PRs into `dev` (and promotes `dev` → `main` for releases).
+   - Once gates pass and documentation is updated, push the feature branch with `git push -u origin <branch>` and provide the direct GitHub PR link (`https://github.com/Krybordevelop/ansible-bricks/compare/dev...<branch>?expand=1`) plus ready-to-paste PR body matching `.github/pull_request_template.md` (or run `gh pr create --base dev` if `gh` is authenticated). A human reviews and merges PRs into `dev` (and promotes `dev` → `main` for releases).
 
 ---
 
