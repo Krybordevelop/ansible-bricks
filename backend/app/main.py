@@ -2,11 +2,36 @@
 
 from __future__ import annotations
 
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api.v1.audit import router as audit_router
+from app.api.v1.auth import router as auth_router
 from app.api.v1.health import router as health_router
+from app.api.v1.tokens import router as tokens_router
+from app.api.v1.users import router as users_router
 from app.core.config import get_settings
+from app.core.errors import register_exception_handlers
+from app.db.session import dispose_engine, get_session_factory
+from app.services.bootstrap import ensure_bootstrap_admin, is_valid_bootstrap_password
+
+
+@asynccontextmanager
+async def lifespan(_application: FastAPI) -> AsyncIterator[None]:
+    settings = get_settings()
+    if settings.bootstrap_on_startup and is_valid_bootstrap_password(
+        settings.bootstrap_admin_password
+    ):
+        session_factory = get_session_factory()
+        async with session_factory() as session:
+            await ensure_bootstrap_admin(session, settings)
+    try:
+        yield
+    finally:
+        await dispose_engine()
 
 
 def create_app() -> FastAPI:
@@ -17,7 +42,10 @@ def create_app() -> FastAPI:
         openapi_url=f"{settings.api_v1_prefix}/openapi.json",
         docs_url=f"{settings.api_v1_prefix}/docs",
         redoc_url=None,
+        lifespan=lifespan,
     )
+
+    register_exception_handlers(application)
 
     application.add_middleware(
         CORSMiddleware,
@@ -28,6 +56,10 @@ def create_app() -> FastAPI:
     )
 
     application.include_router(health_router, prefix=settings.api_v1_prefix)
+    application.include_router(auth_router, prefix=settings.api_v1_prefix)
+    application.include_router(users_router, prefix=settings.api_v1_prefix)
+    application.include_router(tokens_router, prefix=settings.api_v1_prefix)
+    application.include_router(audit_router, prefix=settings.api_v1_prefix)
     return application
 
 

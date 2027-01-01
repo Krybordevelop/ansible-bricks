@@ -1,0 +1,135 @@
+"""Structured application errors and FastAPI exception handlers."""
+
+from __future__ import annotations
+
+import logging
+from enum import StrEnum
+
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from starlette.exceptions import HTTPException as StarletteHTTPException
+
+logger = logging.getLogger(__name__)
+
+
+class ErrorCode(StrEnum):
+    AUTH_INVALID_CREDENTIALS = "AUTH_INVALID_CREDENTIALS"
+    AUTH_TOKEN_MISSING = "AUTH_TOKEN_MISSING"
+    AUTH_TOKEN_INVALID = "AUTH_TOKEN_INVALID"
+    AUTH_TOKEN_EXPIRED = "AUTH_TOKEN_EXPIRED"
+    AUTH_REFRESH_MISSING = "AUTH_REFRESH_MISSING"
+    AUTH_REFRESH_INVALID = "AUTH_REFRESH_INVALID"
+    AUTH_REFRESH_EXPIRED = "AUTH_REFRESH_EXPIRED"
+    AUTH_REFRESH_REUSED = "AUTH_REFRESH_REUSED"
+    AUTH_USER_INACTIVE = "AUTH_USER_INACTIVE"
+    AUTH_INSUFFICIENT_ROLE = "AUTH_INSUFFICIENT_ROLE"
+    PAT_INVALID = "PAT_INVALID"
+    PAT_EXPIRED = "PAT_EXPIRED"
+    PAT_REVOKED = "PAT_REVOKED"
+    PAT_NOT_FOUND = "PAT_NOT_FOUND"
+    PAT_FORBIDDEN = "PAT_FORBIDDEN"
+    USER_NOT_FOUND = "USER_NOT_FOUND"
+    USER_CONFLICT = "USER_CONFLICT"
+    USER_SELF_ACTION_FORBIDDEN = "USER_SELF_ACTION_FORBIDDEN"
+    VALIDATION_ERROR = "VALIDATION_ERROR"
+    INTERNAL_SERVER_ERROR = "INTERNAL_SERVER_ERROR"
+
+
+class AppError(Exception):
+    """Domain/HTTP error carrying a machine-readable error_code for i18n."""
+
+    def __init__(
+        self,
+        status_code: int,
+        error_code: ErrorCode,
+        detail: str,
+        headers: dict[str, str] | None = None,
+    ) -> None:
+        super().__init__(detail)
+        self.status_code = status_code
+        self.error_code = error_code
+        self.detail = detail
+        self.headers = headers
+
+
+def _http_status_to_error_code(status_code: int) -> str:
+    mapping: dict[int, str] = {
+        400: "BAD_REQUEST",
+        401: ErrorCode.AUTH_TOKEN_INVALID.value,
+        403: ErrorCode.AUTH_INSUFFICIENT_ROLE.value,
+        404: "NOT_FOUND",
+        405: "METHOD_NOT_ALLOWED",
+        409: "CONFLICT",
+        422: ErrorCode.VALIDATION_ERROR.value,
+        500: ErrorCode.INTERNAL_SERVER_ERROR.value,
+    }
+    return mapping.get(status_code, f"HTTP_{status_code}")
+
+
+def register_exception_handlers(app: FastAPI) -> None:
+    """Attach global structured JSON exception handlers to the FastAPI app."""
+
+    @app.exception_handler(AppError)
+    async def handle_app_error(_request: Request, exc: AppError) -> JSONResponse:
+        return JSONResponse(
+            status_code=exc.status_code,
+            content={
+                "error_code": exc.error_code.value,
+                "detail": exc.detail,
+            },
+            headers=exc.headers,
+        )
+
+    @app.exception_handler(StarletteHTTPException)
+    async def handle_http_exception(
+        _request: Request,
+        exc: StarletteHTTPException,
+    ) -> JSONResponse:
+        error_code = _http_status_to_error_code(exc.status_code)
+        detail = exc.detail if isinstance(exc.detail, str) else str(exc.detail)
+        return JSONResponse(
+            status_code=exc.status_code,
+            content={
+                "error_code": error_code,
+                "detail": detail,
+            },
+            headers=exc.headers,
+        )
+
+    @app.exception_handler(RequestValidationError)
+    async def handle_validation_error(
+        _request: Request,
+        exc: RequestValidationError,
+    ) -> JSONResponse:
+        sanitized_errors: list[dict[str, object]] = []
+        for err in exc.errors():
+            loc: list[str | int] = [
+                part if isinstance(part, int) else str(part) for part in err.get("loc", ())
+            ]
+            sanitized_errors.append(
+                {
+                    "loc": loc,
+                    "msg": str(err.get("msg", "Invalid value")),
+                    "type": str(err.get("type", "value_error")),
+                }
+            )
+        return JSONResponse(
+            status_code=422,
+            content={
+                "error_code": ErrorCode.VALIDATION_ERROR.value,
+                "detail": "Request validation failed.",
+                "errors": sanitized_errors,
+            },
+        )
+
+    @app.exception_handler(Exception)
+    async def handle_unexpected_error(_request: Request, _exc: Exception) -> JSONResponse:
+        logger.exception("Unhandled exception while processing request")
+        return JSONResponse(
+            status_code=500,
+            content={
+                "error_code": ErrorCode.INTERNAL_SERVER_ERROR.value,
+                "detail": "Internal server error.",
+            },
+        )
