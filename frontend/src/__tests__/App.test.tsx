@@ -116,6 +116,9 @@ describe('Auth flow, protected routes, and RBAC navigation guards', () => {
       if (url === '/api/v1/auth/logout') {
         return new Response(null, { status: 204 });
       }
+      if (url.startsWith('/api/v1/projects')) {
+        return jsonResponse({ items: [], total: 0 });
+      }
       return jsonResponse({ error_code: 'NOT_FOUND', detail: 'Not found' }, 404);
     });
 
@@ -139,6 +142,14 @@ describe('Auth flow, protected routes, and RBAC navigation guards', () => {
   });
 
   it('hides Users nav item and displays localized Access Denied when a Viewer visits /users', async () => {
+    fetchMock.mockImplementation(async (input) => {
+      const url = typeof input === 'string' ? input : input.toString();
+      if (url.startsWith('/api/v1/projects')) {
+        return jsonResponse({ items: [], total: 0 });
+      }
+      return jsonResponse({ error_code: 'NOT_FOUND', detail: 'Not found' }, 404);
+    });
+
     render(
       <MemoryRouter initialEntries={['/users']}>
         <AppRoutes initialUser={VIEWER_USER} />
@@ -151,7 +162,10 @@ describe('Auth flow, protected routes, and RBAC navigation guards', () => {
     expect(screen.getByText('Required role: Admin')).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Users' })).not.toBeInTheDocument();
     await waitFor(() => {
-      expect(fetchMock).not.toHaveBeenCalled();
+      const calledUrls = fetchMock.mock.calls.map(([input]) =>
+        typeof input === 'string' ? input : input.toString()
+      );
+      expect(calledUrls.some((u) => u.startsWith('/api/v1/users'))).toBe(false);
     });
   });
 });

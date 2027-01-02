@@ -57,6 +57,10 @@ describe('UsersPage (Admin CRUD & self-protection)', () => {
       const url = typeof input === 'string' ? input : input.toString();
       const method = init?.method ?? 'GET';
 
+      if (url.startsWith('/api/v1/projects') && method === 'GET') {
+        return jsonResponse({ items: [], total: 0 });
+      }
+
       if (url.startsWith('/api/v1/users') && method === 'GET') {
         const parsed = new URL(url, 'http://localhost');
         const roleFilter = parsed.searchParams.get('role');

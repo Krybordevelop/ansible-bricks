@@ -1,0 +1,84 @@
+{
+  "title": "Projects",
+  "subtitle": "Manage local Ansible project directories, inspect standard layouts, and switch active workspaces.",
+  "totalCount": "{{count}} total",
+  "readOnlyNotice": "Project creation, editing, and deletion require the Admin role. You have read-only access to project metadata.",
+  "searchLabel": "Search projects",
+  "searchPlaceholder": "Search by project name, slug, or description...",
+  "actions": {
+    "create": "Create project",
+    "edit": "Edit",
+    "delete": "Delete",
+    "openInventory": "Open Inventory",
+    "viewCredentials": "Credentials",
+    "setActive": "Set active"
+  },
+  "badges": {
+    "active": "Active project",
+    "layoutHealthy": "Layout ready",
+    "layoutIncomplete": "Layout incomplete",
+    "layoutLoading": "Checking layout..."
+  },
+  "empty": {
+    "title": "No projects yet",
+    "description": "Register your first Ansible project to explore inventories, manage variables, and link SSH credentials.",
+    "filtered": "No projects match your current search filter."
+  },
+  "fields": {
+    "name": "Project name",
+    "namePlaceholder": "Production Infrastructure",
+    "slug": "Project slug",
+    "slugPlaceholder": "prod-infra",
+    "slugHint": "1-64 lowercase letters, numbers, and internal hyphens. Immutable after creation.",
+    "slugImmutable": "Slug cannot be changed after creation.",
+    "description": "Description",
+    "descriptionPlaceholder": "Core web, database, and edge server automation",
+    "defaultInventory": "Default inventory path",
+    "defaultInventoryPlaceholder": "inventory/hosts.yml",
+    "defaultInventoryNone": "Not configured",
+    "gitRemoteUrl": "Git remote URL",
+    "gitRemoteUrlPlaceholder": "https://github.com/org/ansible-infra.git",
+    "gitRemoteUrlHint": "Supports https://, http://, ssh://, or git@host:path syntax.",
+    "noDescription": "No description provided.",
+    "updatedAt": "Updated {{date}}",
+    "deleteFilesLabel": "Also permanently delete project files from disk",
+    "deleteFilesWarning": "Permanent data loss warning: enabling this option deletes the entire project directory (inventories, group_vars, host_vars, playbooks, and roles) from disk and cannot be undone."
+  },
+  "layout": {
+    "title": "Directory layout",
+    "ansible_cfg": "ansible.cfg",
+    "inventory": "inventory/",
+    "group_vars": "group_vars/",
+    "host_vars": "host_vars/",
+    "playbooks": "playbooks/",
+    "roles": "roles/",
+    "present": "Present",
+    "missing": "Missing"
+  },
+  "modals": {
+    "createTitle": "Create project",
+    "createDescription": "Initialize a new Ansible project directory layout and register it in Ansiblete.",
+    "createSubmit": "Create project",
+    "createSubmitting": "Creating...",
+    "editTitle": "Edit project",
+    "editDescription": "Update metadata, default inventory path, or Git remote URL for {{name}}.",
+    "editSubmit": "Save changes",
+    "editSubmitting": "Saving...",
+    "deleteTitle": "Delete project",
+    "deleteDescription": "Remove {{name}} ({{slug}}) from Ansiblete.",
+    "deleteConfirm": "Delete project",
+    "deleteDeleting": "Deleting..."
+  },
+  "validation": {
+    "nameRequired": "Project name is required.",
+    "slugRequired": "Project slug is required.",
+    "slugInvalid": "Slug must be 1-64 lowercase alphanumeric characters or internal hyphens.",
+    "gitUrlInvalid": "Enter a valid https://, http://, ssh://, or git@host:path Git remote URL."
+  },
+  "toasts": {
+    "created": "Project {{name}} was created.",
+    "updated": "Project {{name}} was updated.",
+    "deleted": "Project {{name}} was deleted.",
+    "activated": "Switched active project to {{name}}."
+  }
+}

@@ -86,6 +86,10 @@ describe('TokensPage (PAT listing, one-time secret dialog, and revocation)', () 
       const url = typeof input === 'string' ? input : input.toString();
       const method = init?.method ?? 'GET';
 
+      if (url.startsWith('/api/v1/projects') && method === 'GET') {
+        return jsonResponse({ items: [], total: 0 });
+      }
+
       if (url === '/api/v1/tokens' && method === 'GET') {
         return jsonResponse({ items: tokensDb, total: tokensDb.length });
       }

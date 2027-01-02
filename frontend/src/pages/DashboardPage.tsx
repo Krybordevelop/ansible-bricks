@@ -5,6 +5,7 @@ import {
   ExternalLink,
   FolderGit2,
   KeyRound,
+  Lock,
   PlayCircle,
   Server,
   ShieldCheck,
@@ -28,8 +29,6 @@ export function DashboardPage() {
   const isAdmin = hasMinRole(user.role, 'admin');
 
   const upcomingModules = [
-    { key: 'projects', to: '/projects', icon: FolderGit2 },
-    { key: 'inventory', to: '/inventory', icon: Server },
     { key: 'playbooks', to: '/playbooks', icon: Workflow },
     { key: 'runs', to: '/runs', icon: PlayCircle },
   ] as const;
@@ -69,6 +68,69 @@ export function DashboardPage() {
           {t('dashboard.quickActionsTitle')}
         </h2>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          <Link
+            to="/projects"
+            className="group rounded-2xl border border-slate-800/90 bg-slate-900/70 p-5 transition-all hover:border-sky-500/40 hover:bg-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+          >
+            <div className="flex items-center justify-between">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-500/15 text-sky-400">
+                <FolderGit2 className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <ArrowRight
+                className="h-4 w-4 text-slate-500 transition-transform group-hover:translate-x-0.5 group-hover:text-sky-400"
+                aria-hidden="true"
+              />
+            </div>
+            <h3 className="mt-4 text-sm font-semibold text-white">
+              {t('dashboard.manageProjectsTitle')}
+            </h3>
+            <p className="mt-1 text-xs leading-relaxed text-slate-400">
+              {t('dashboard.manageProjectsDesc')}
+            </p>
+          </Link>
+
+          <Link
+            to="/inventory"
+            className="group rounded-2xl border border-slate-800/90 bg-slate-900/70 p-5 transition-all hover:border-emerald-500/40 hover:bg-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+          >
+            <div className="flex items-center justify-between">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-300">
+                <Server className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <ArrowRight
+                className="h-4 w-4 text-slate-500 transition-transform group-hover:translate-x-0.5 group-hover:text-emerald-300"
+                aria-hidden="true"
+              />
+            </div>
+            <h3 className="mt-4 text-sm font-semibold text-white">
+              {t('dashboard.exploreInventoryTitle')}
+            </h3>
+            <p className="mt-1 text-xs leading-relaxed text-slate-400">
+              {t('dashboard.exploreInventoryDesc')}
+            </p>
+          </Link>
+
+          <Link
+            to="/credentials"
+            className="group rounded-2xl border border-slate-800/90 bg-slate-900/70 p-5 transition-all hover:border-amber-500/40 hover:bg-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+          >
+            <div className="flex items-center justify-between">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/15 text-amber-300">
+                <Lock className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <ArrowRight
+                className="h-4 w-4 text-slate-500 transition-transform group-hover:translate-x-0.5 group-hover:text-amber-300"
+                aria-hidden="true"
+              />
+            </div>
+            <h3 className="mt-4 text-sm font-semibold text-white">
+              {t('dashboard.manageCredentialsTitle')}
+            </h3>
+            <p className="mt-1 text-xs leading-relaxed text-slate-400">
+              {t('dashboard.manageCredentialsDesc')}
+            </p>
+          </Link>
+
           <Link
             to="/settings/tokens"
             className="group rounded-2xl border border-slate-800/90 bg-slate-900/70 p-5 transition-all hover:border-sky-500/40 hover:bg-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
@@ -120,11 +182,11 @@ export function DashboardPage() {
             className="group rounded-2xl border border-slate-800/90 bg-slate-900/70 p-5 transition-all hover:border-slate-700 hover:bg-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
           >
             <div className="flex items-center justify-between">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-300">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-800 text-slate-300">
                 <ExternalLink className="h-5 w-5" aria-hidden="true" />
               </span>
               <ArrowRight
-                className="h-4 w-4 text-slate-500 transition-transform group-hover:translate-x-0.5 group-hover:text-emerald-300"
+                className="h-4 w-4 text-slate-500 transition-transform group-hover:translate-x-0.5 group-hover:text-slate-200"
                 aria-hidden="true"
               />
             </div>
@@ -147,7 +209,7 @@ export function DashboardPage() {
           <Badge variant="outline">{t('dashboard.roadmapBadge')}</Badge>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {upcomingModules.map((mod) => {
             const Icon = mod.icon;
             return (

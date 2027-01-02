@@ -71,6 +71,105 @@ export function isSafeRedirectPath(path: unknown): path is string {
 
 export const USERNAME_REGEX = /^[a-zA-Z0-9._-]+$/;
 export const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export const PROJECT_SLUG_REGEX = /^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$/;
+
+const SCP_GIT_URL_REGEX =
+  /^[a-zA-Z0-9._-]+@[a-zA-Z0-9](?:[a-zA-Z0-9.-]*[a-zA-Z0-9])?:[a-zA-Z0-9._/~-]+$/;
+const ALLOWED_GIT_SCHEMES = new Set(['https:', 'http:', 'ssh:']);
+const IDENTIFIER_REGEX = /^[A-Za-z0-9_][A-Za-z0-9_.-]*$/;
+
+export function isValidProjectSlug(value: string): boolean {
+  if (!value || value.length > 64 || value.includes('\0')) {
+    return false;
+  }
+  return PROJECT_SLUG_REGEX.test(value);
+}
+
+export function slugifyProjectName(name: string): string {
+  const normalized = name
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 64)
+    .replace(/-+$/g, '');
+  return normalized;
+}
+
+export function isValidGitRemoteUrl(raw: string): boolean {
+  const value = raw.trim();
+  if (!value) {
+    return true;
+  }
+  if (value.length > 512 || value.startsWith('-')) {
+    return false;
+  }
+  for (let i = 0; i < value.length; i += 1) {
+    const code = value.charCodeAt(i);
+    if (code <= 0x20 || code === 0x7f) {
+      return false;
+    }
+  }
+
+  if (value.includes('://')) {
+    try {
+      const parsed = new URL(value);
+      if (!ALLOWED_GIT_SCHEMES.has(parsed.protocol.toLowerCase())) {
+        return false;
+      }
+      if (!parsed.hostname || parsed.hostname.startsWith('-')) {
+        return false;
+      }
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  if (SCP_GIT_URL_REGEX.test(value)) {
+    const colonIdx = value.indexOf(':');
+    const repoPath = value.slice(colonIdx + 1);
+    if (repoPath.startsWith('-') || repoPath.split('/').includes('..')) {
+      return false;
+    }
+    return true;
+  }
+
+  return false;
+}
+
+export function isValidInventoryIdentifier(value: string, maxLength: number): boolean {
+  if (!value || value.length > maxLength) {
+    return false;
+  }
+  if (value.includes('\0') || value.includes('/') || value.includes('\\') || value.includes(':')) {
+    return false;
+  }
+  if (value.includes('..')) {
+    return false;
+  }
+  if (value.startsWith('-') || value.startsWith('.') || value.endsWith('.')) {
+    return false;
+  }
+  if (value === '_meta') {
+    return false;
+  }
+  for (let i = 0; i < value.length; i += 1) {
+    const code = value.charCodeAt(i);
+    if (code <= 0x20 || code === 0x7f) {
+      return false;
+    }
+  }
+  return IDENTIFIER_REGEX.test(value);
+}
+
+export function isValidGroupName(value: string): boolean {
+  return isValidInventoryIdentifier(value, 128);
+}
+
+export function isValidHostName(value: string): boolean {
+  return isValidInventoryIdentifier(value, 253);
+}
 
 export function getUserInitials(username: string): string {
   const cleaned = username.trim();
