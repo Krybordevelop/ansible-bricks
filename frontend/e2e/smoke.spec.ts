@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import {
+  SEED_PROJECTS,
   attachHealthMonitor,
   maybeCaptureScreenshot,
   setupMockApi,
@@ -18,7 +19,7 @@ test.describe('App shell, login flow, and unauthenticated redirect', () => {
     health.assertClean();
   });
 
-  test('signs in as Admin, navigates shell landmarks and placeholders, and signs out cleanly', async ({
+  test('signs in as Admin, navigates shell landmarks, switches active project, and signs out cleanly', async ({
     page,
   }) => {
     const health = attachHealthMonitor(page);
@@ -34,13 +35,20 @@ test.describe('App shell, login flow, and unauthenticated redirect', () => {
     await expect(page).toHaveURL(/\/$/);
     await expect(page.getByRole('heading', { name: 'Welcome back, admin' })).toBeVisible();
 
-    // Verify semantic landmarks and header chrome
-    await expect(page.locator('nav[aria-label="Primary navigation"]')).toBeVisible();
+    // Verify semantic landmarks, live Project Switcher, and Credentials nav item
+    const nav = page.locator('nav[aria-label="Primary navigation"]');
+    await expect(nav).toBeVisible();
+    await expect(nav.getByRole('link', { name: 'Credentials', exact: true })).toBeVisible();
     await expect(page.locator('header')).toBeVisible();
     await expect(page.locator('main#main-content')).toBeVisible();
-    await expect(page.getByLabel('Active project')).toBeDisabled();
 
-    // Verify zero tokens written to Web Storage
+    const projectSwitcher = page.getByLabel('Active project');
+    await expect(projectSwitcher).toBeEnabled();
+    await expect(projectSwitcher).toHaveValue(SEED_PROJECTS[0].id);
+    await projectSwitcher.selectOption(SEED_PROJECTS[1].id);
+    await expect(projectSwitcher).toHaveValue(SEED_PROJECTS[1].id);
+
+    // Verify zero tokens or project state written to Web Storage
     const storageCheck = await page.evaluate(() => ({
       localLen: window.localStorage.length,
       sessionLen: window.sessionStorage.length,
@@ -49,11 +57,10 @@ test.describe('App shell, login flow, and unauthenticated redirect', () => {
 
     await maybeCaptureScreenshot(page, '02-dashboard-admin-desktop.png');
 
-    // Navigate to a workspace placeholder and collapse/expand sidebar
-    const nav = page.locator('nav[aria-label="Primary navigation"]');
-    await nav.getByRole('link', { name: 'Projects', exact: true }).click();
-    await expect(page).toHaveURL(/\/projects$/);
-    await expect(page.getByRole('heading', { name: 'Projects' })).toBeVisible();
+    // Navigate to an upcoming workspace placeholder and collapse/expand sidebar
+    await nav.getByRole('link', { name: 'Playbooks', exact: true }).click();
+    await expect(page).toHaveURL(/\/playbooks$/);
+    await expect(page.getByRole('heading', { name: 'Playbook Constructor' })).toBeVisible();
     await expect(page.getByText('Coming Soon')).toBeVisible();
 
     await page.getByRole('button', { name: 'Collapse sidebar' }).click();

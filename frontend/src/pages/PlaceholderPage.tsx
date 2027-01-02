@@ -1,18 +1,16 @@
 import type { ComponentType } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { FolderGit2, PlayCircle, Server, Workflow } from 'lucide-react';
+import { PlayCircle, Workflow } from 'lucide-react';
 import { Badge } from '../components/ui/Badge';
 import { Card, CardContent } from '../components/ui/Card';
 
-export type PlaceholderSection = 'projects' | 'inventory' | 'playbooks' | 'runs';
+export type PlaceholderSection = 'playbooks' | 'runs';
 
 const SECTION_ICONS: Record<
   PlaceholderSection,
   ComponentType<{ className?: string; 'aria-hidden'?: boolean }>
 > = {
-  projects: FolderGit2,
-  inventory: Server,
   playbooks: Workflow,
   runs: PlayCircle,
 };

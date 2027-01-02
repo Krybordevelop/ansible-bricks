@@ -19,6 +19,7 @@
   "nav": {
     "overview": "Overview",
     "projects": "Projects",
+    "credentials": "Credentials",
     "inventory": "Inventory",
     "playbooks": "Playbooks",
     "runs": "Runs",
@@ -31,6 +32,9 @@
   "header": {
     "projectSwitcherLabel": "Active project",
     "projectSwitcherPlaceholder": "No project selected",
+    "projectSwitcherEmpty": "No projects available",
+    "projectSwitcherLoading": "Loading projects...",
+    "projectSwitcherAll": "All projects",
     "projectSwitcherComingSoon": "Epic 2",
     "signedInAs": "Signed in as",
     "signOut": "Sign out",
@@ -62,19 +66,30 @@
     "copied": "Copied",
     "retry": "Try again",
     "clearFilters": "Clear filters",
-    "backToOverview": "Back to Overview"
+    "backToOverview": "Back to Overview",
+    "refresh": "Refresh",
+    "inspect": "Inspect",
+    "search": "Search",
+    "reset": "Reset",
+    "setActive": "Set active"
   },
   "dashboard": {
     "title": "Workspace Overview",
     "welcome": "Welcome back, {{username}}",
-    "subtitle": "Manage access, personal tokens, and prepare your Ansible infrastructure workspace.",
+    "subtitle": "Manage Ansible projects, encrypted SSH credentials, interactive inventories, and API access.",
     "roleCardTitle": "Current Access Level",
     "roleSummary": {
-      "admin": "Full administrative access to user accounts, roles, personal access tokens, and upcoming project & credential settings.",
-      "operator": "Operational access to manage personal access tokens and upcoming inventory editing and playbook execution.",
-      "viewer": "Read-only workspace access plus management of your own personal access tokens."
+      "admin": "Full administrative access to projects, encrypted SSH credentials, inventories, user accounts, roles, and personal access tokens.",
+      "operator": "Operational access to explore and edit project inventories, manage group_vars and host_vars, and manage your personal access tokens.",
+      "viewer": "Read-only access to projects, encrypted credential metadata, inventory topologies, effective variables, plus management of your own personal access tokens."
     },
     "quickActionsTitle": "Quick Actions",
+    "manageProjectsTitle": "Projects",
+    "manageProjectsDesc": "Inspect Ansible project directory layouts, switch active workspaces, and configure default inventories.",
+    "manageCredentialsTitle": "SSH Credentials",
+    "manageCredentialsDesc": "Browse Fernet-encrypted SSH keys, passwords, become secrets, and vault credentials by project scope.",
+    "exploreInventoryTitle": "Inventory Visualizer",
+    "exploreInventoryDesc": "Navigate interactive Group-to-Host graphs, trace effective variable precedence, and edit YAML vars.",
     "manageTokensTitle": "Personal Access Tokens",
     "manageTokensDesc": "Generate and revoke scoped API tokens for automation scripts and CLI tooling.",
     "manageUsersTitle": "User Management",

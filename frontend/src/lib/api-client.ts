@@ -1,11 +1,29 @@
 import type {
   ApiErrorResponse,
   AuthTokenResponse,
+  CredentialCreateRequest,
+  CredentialListParams,
+  CredentialListResponse,
+  CredentialResponse,
+  CredentialUpdateRequest,
   CurrentUserResponse,
+  EffectiveVarsResponse,
+  InventoryGroupMutationResponse,
+  InventoryGroupUpsertRequest,
+  InventoryHostMutationResponse,
+  InventoryHostUpsertRequest,
+  InventoryTopologyResponse,
+  InventoryVarsFileResponse,
+  InventoryVarsFileWriteRequest,
   LoginRequest,
   PatCreateRequest,
   PatCreateResponse,
   PatListResponse,
+  ProjectCreateRequest,
+  ProjectDetailResponse,
+  ProjectListParams,
+  ProjectListResponse,
+  ProjectUpdateRequest,
   UserCreateRequest,
   UserListParams,
   UserListResponse,
@@ -313,5 +331,283 @@ export const tokensApi = {
     return request<void>(`/tokens/${encodeURIComponent(tokenId)}`, {
       method: 'DELETE',
     });
+  },
+};
+
+export const projectsApi = {
+  list(params: ProjectListParams = {}, signal?: AbortSignal): Promise<ProjectListResponse> {
+    const query = new URLSearchParams();
+    if (params.limit !== undefined) {
+      query.set('limit', String(params.limit));
+    }
+    if (params.offset !== undefined) {
+      query.set('offset', String(params.offset));
+    }
+    if (params.search !== undefined && params.search.trim().length > 0) {
+      query.set('search', params.search.trim());
+    }
+    const qs = query.toString();
+    return request<ProjectListResponse>(qs ? `/projects?${qs}` : '/projects', {
+      method: 'GET',
+      signal,
+    });
+  },
+
+  get(projectId: string, signal?: AbortSignal): Promise<ProjectDetailResponse> {
+    return request<ProjectDetailResponse>(`/projects/${encodeURIComponent(projectId)}`, {
+      method: 'GET',
+      signal,
+    });
+  },
+
+  create(payload: ProjectCreateRequest): Promise<ProjectDetailResponse> {
+    return request<ProjectDetailResponse>('/projects', {
+      method: 'POST',
+      body: payload,
+    });
+  },
+
+  update(projectId: string, payload: ProjectUpdateRequest): Promise<ProjectDetailResponse> {
+    return request<ProjectDetailResponse>(`/projects/${encodeURIComponent(projectId)}`, {
+      method: 'PATCH',
+      body: payload,
+    });
+  },
+
+  delete(projectId: string, deleteFiles = false): Promise<void> {
+    const query = new URLSearchParams();
+    if (deleteFiles) {
+      query.set('delete_files', 'true');
+    }
+    const qs = query.toString();
+    const base = `/projects/${encodeURIComponent(projectId)}`;
+    return request<void>(qs ? `${base}?${qs}` : base, {
+      method: 'DELETE',
+    });
+  },
+};
+
+export const credentialsApi = {
+  list(params: CredentialListParams = {}, signal?: AbortSignal): Promise<CredentialListResponse> {
+    const query = new URLSearchParams();
+    if (params.limit !== undefined) {
+      query.set('limit', String(params.limit));
+    }
+    if (params.offset !== undefined) {
+      query.set('offset', String(params.offset));
+    }
+    if (params.project_id) {
+      query.set('project_id', params.project_id);
+    }
+    if (params.global_only) {
+      query.set('global_only', 'true');
+    }
+    if (params.kind) {
+      query.set('kind', params.kind);
+    }
+    const qs = query.toString();
+    return request<CredentialListResponse>(qs ? `/credentials?${qs}` : '/credentials', {
+      method: 'GET',
+      signal,
+    });
+  },
+
+  get(credentialId: string, signal?: AbortSignal): Promise<CredentialResponse> {
+    return request<CredentialResponse>(`/credentials/${encodeURIComponent(credentialId)}`, {
+      method: 'GET',
+      signal,
+    });
+  },
+
+  create(payload: CredentialCreateRequest): Promise<CredentialResponse> {
+    return request<CredentialResponse>('/credentials', {
+      method: 'POST',
+      body: payload,
+    });
+  },
+
+  update(credentialId: string, payload: CredentialUpdateRequest): Promise<CredentialResponse> {
+    return request<CredentialResponse>(`/credentials/${encodeURIComponent(credentialId)}`, {
+      method: 'PATCH',
+      body: payload,
+    });
+  },
+
+  delete(credentialId: string): Promise<void> {
+    return request<void>(`/credentials/${encodeURIComponent(credentialId)}`, {
+      method: 'DELETE',
+    });
+  },
+};
+
+function appendInventoryPathQuery(base: string, inventoryPath?: string): string {
+  if (!inventoryPath || inventoryPath.trim().length === 0) {
+    return base;
+  }
+  const query = new URLSearchParams({ inventory_path: inventoryPath.trim() });
+  return `${base}?${query.toString()}`;
+}
+
+export const inventoryApi = {
+  getTopology(
+    projectId: string,
+    inventoryPath?: string,
+    signal?: AbortSignal
+  ): Promise<InventoryTopologyResponse> {
+    const base = `/projects/${encodeURIComponent(projectId)}/inventory`;
+    return request<InventoryTopologyResponse>(appendInventoryPathQuery(base, inventoryPath), {
+      method: 'GET',
+      signal,
+    });
+  },
+
+  getHostVars(
+    projectId: string,
+    host: string,
+    inventoryPath?: string,
+    signal?: AbortSignal
+  ): Promise<EffectiveVarsResponse> {
+    const base = `/projects/${encodeURIComponent(projectId)}/inventory/hosts/${encodeURIComponent(host)}/vars`;
+    return request<EffectiveVarsResponse>(appendInventoryPathQuery(base, inventoryPath), {
+      method: 'GET',
+      signal,
+    });
+  },
+
+  getGroupVars(
+    projectId: string,
+    group: string,
+    inventoryPath?: string,
+    signal?: AbortSignal
+  ): Promise<EffectiveVarsResponse> {
+    const base = `/projects/${encodeURIComponent(projectId)}/inventory/groups/${encodeURIComponent(group)}/vars`;
+    return request<EffectiveVarsResponse>(appendInventoryPathQuery(base, inventoryPath), {
+      method: 'GET',
+      signal,
+    });
+  },
+
+  upsertGroup(
+    projectId: string,
+    payload: InventoryGroupUpsertRequest,
+    inventoryPath?: string
+  ): Promise<InventoryGroupMutationResponse> {
+    const base = `/projects/${encodeURIComponent(projectId)}/inventory/groups`;
+    return request<InventoryGroupMutationResponse>(appendInventoryPathQuery(base, inventoryPath), {
+      method: 'POST',
+      body: payload,
+    });
+  },
+
+  deleteGroup(projectId: string, group: string, inventoryPath?: string): Promise<void> {
+    const base = `/projects/${encodeURIComponent(projectId)}/inventory/groups/${encodeURIComponent(group)}`;
+    return request<void>(appendInventoryPathQuery(base, inventoryPath), {
+      method: 'DELETE',
+    });
+  },
+
+  upsertHost(
+    projectId: string,
+    payload: InventoryHostUpsertRequest,
+    inventoryPath?: string
+  ): Promise<InventoryHostMutationResponse> {
+    const base = `/projects/${encodeURIComponent(projectId)}/inventory/hosts`;
+    return request<InventoryHostMutationResponse>(appendInventoryPathQuery(base, inventoryPath), {
+      method: 'POST',
+      body: payload,
+    });
+  },
+
+  deleteHost(
+    projectId: string,
+    host: string,
+    options: { group?: string; inventoryPath?: string } = {}
+  ): Promise<void> {
+    const query = new URLSearchParams();
+    if (options.group) {
+      query.set('group', options.group);
+    }
+    if (options.inventoryPath && options.inventoryPath.trim().length > 0) {
+      query.set('inventory_path', options.inventoryPath.trim());
+    }
+    const qs = query.toString();
+    const base = `/projects/${encodeURIComponent(projectId)}/inventory/hosts/${encodeURIComponent(host)}`;
+    return request<void>(qs ? `${base}?${qs}` : base, {
+      method: 'DELETE',
+    });
+  },
+
+  getGroupVarsFile(
+    projectId: string,
+    group: string,
+    signal?: AbortSignal
+  ): Promise<InventoryVarsFileResponse> {
+    return request<InventoryVarsFileResponse>(
+      `/projects/${encodeURIComponent(projectId)}/inventory/group-vars/${encodeURIComponent(group)}`,
+      {
+        method: 'GET',
+        signal,
+      }
+    );
+  },
+
+  putGroupVarsFile(
+    projectId: string,
+    group: string,
+    payload: InventoryVarsFileWriteRequest
+  ): Promise<InventoryVarsFileResponse> {
+    return request<InventoryVarsFileResponse>(
+      `/projects/${encodeURIComponent(projectId)}/inventory/group-vars/${encodeURIComponent(group)}`,
+      {
+        method: 'PUT',
+        body: payload,
+      }
+    );
+  },
+
+  deleteGroupVarsFile(projectId: string, group: string): Promise<void> {
+    return request<void>(
+      `/projects/${encodeURIComponent(projectId)}/inventory/group-vars/${encodeURIComponent(group)}`,
+      {
+        method: 'DELETE',
+      }
+    );
+  },
+
+  getHostVarsFile(
+    projectId: string,
+    host: string,
+    signal?: AbortSignal
+  ): Promise<InventoryVarsFileResponse> {
+    return request<InventoryVarsFileResponse>(
+      `/projects/${encodeURIComponent(projectId)}/inventory/host-vars/${encodeURIComponent(host)}`,
+      {
+        method: 'GET',
+        signal,
+      }
+    );
+  },
+
+  putHostVarsFile(
+    projectId: string,
+    host: string,
+    payload: InventoryVarsFileWriteRequest
+  ): Promise<InventoryVarsFileResponse> {
+    return request<InventoryVarsFileResponse>(
+      `/projects/${encodeURIComponent(projectId)}/inventory/host-vars/${encodeURIComponent(host)}`,
+      {
+        method: 'PUT',
+        body: payload,
+      }
+    );
+  },
+
+  deleteHostVarsFile(projectId: string, host: string): Promise<void> {
+    return request<void>(
+      `/projects/${encodeURIComponent(projectId)}/inventory/host-vars/${encodeURIComponent(host)}`,
+      {
+        method: 'DELETE',
+      }
+    );
   },
 };

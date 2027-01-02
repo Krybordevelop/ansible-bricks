@@ -69,7 +69,7 @@
 #### `E2-T2` — Inventory Parser, Effective Variables Precedence Engine & Inventory YAML CRUD
 - **Scope:** `backend`
 - **Dependencies:** `E2-T1`
-- **Status:** `PR_OPEN`
+- **Status:** `DONE`
 - **Acceptance Criteria:**
   - Safe `ansible-inventory --list` execution (no `shell=True`) returning structured groups, parent-child edges, hosts, and variables.
   - **Effective Variables Inspector API** (`/api/v1/projects/{id}/inventory/hosts/{host}/vars`) returning final merged variables AND exact source provenance chain (`all` → `group_vars/<group>` → inventory inline → `host_vars/<host>`).
@@ -79,7 +79,7 @@
 #### `E2-T3` — Projects, Credentials & Inventory Visualizer Frontend
 - **Scope:** `frontend`
 - **Dependencies:** `E1-T3`, `E2-T1`, `E2-T2`
-- **Status:** `TODO`
+- **Status:** `PR_OPEN`
 - **Acceptance Criteria:**
   - Projects dashboard & creation modal; SSH Credentials manager (Admin-only mutations, masked secret inputs).
   - **Inventory Visualizer:** React Flow (`@xyflow/react` + `dagre`) Group↔Host interactive topology graph paired with a filterable Hosts/Groups table view.

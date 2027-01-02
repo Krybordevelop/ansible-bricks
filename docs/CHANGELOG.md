@@ -7,6 +7,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [Unreleased]
 
 ### Added
+- **Epic 2 (`E2-T3`) — Projects, SSH Credentials & Inventory Visualizer Frontend:**
+  - Wired real top-bar **Project Switcher** (`ProjectContext`) and added **Credentials** sidebar navigation & Dashboard quick actions.
+  - Built **Projects Dashboard** (`/projects`) with directory layout status badges, Inventory/Credentials links, and Admin-only Create/Edit/Delete (with `delete_files` warning) modals.
+  - Built **SSH Credentials Manager** (`/credentials`) with project/kind filters (`ssh_key`, `ssh_password`, `become_password`, `vault_password`), metadata-only encrypted indicators, and Admin-only masked Create/Rotate/Delete modals.
+  - Built **Inventory Visualizer** (`/inventory`, `/projects/:projectId/inventory`) featuring an interactive **React Flow + `dagre` Group↔Host Topology Graph** (`@xyflow/react`, `@dagrejs/dagre`), filterable **Hosts & Groups Table View**, **Effective Variables Inspector Drawer** (6-layer color-coded provenance badges & expandable overridden values), and `Operator`+ Add/Delete Group/Host modals + inline `group_vars`/`host_vars` YAML editor validated with `eemeli/yaml`.
+  - Added strict English `react-i18next` bundles (`projects.json`, `credentials.json`, `inventory.json`, updated `common.json` & `errors.json`) with zero hardcoded UI strings; expanded suite to 27 Vitest tests & 11 Playwright E2E tests (11 desktop screenshots captured).
 - **Root Documentation (`README.md`):**
   - Added [`README.md`](../README.md) covering Ansiblete's architecture, tech stack, Docker/Podman Compose setup, local dev run guide, Conveyor Debug UI launcher, testing commands, and `PR → dev` workflow.
 - **Epic 2 (`E2-T2`) — Inventory Parser, Effective Variables Precedence Engine & Inventory YAML CRUD:**

@@ -1,5 +1,5 @@
-import { useState, type ComponentType } from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { useState, type ChangeEvent, type ComponentType } from 'react';
+import { matchPath, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
   Blocks,
@@ -8,6 +8,7 @@ import {
   FolderGit2,
   KeyRound,
   LayoutDashboard,
+  Lock,
   LogOut,
   Menu,
   PlayCircle,
@@ -17,9 +18,9 @@ import {
   X,
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
+import { useProjects } from '../../hooks/useProjects';
 import { cn, getUserInitials, hasMinRole } from '../../lib/utils';
 import type { UserRole } from '../../types/api';
-import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
 import { RoleBadge } from '../ui/RoleBadge';
 
@@ -34,6 +35,7 @@ interface NavItemConfig {
 const WORKSPACE_ITEMS: NavItemConfig[] = [
   { to: '/', labelKey: 'nav.overview', icon: LayoutDashboard, end: true },
   { to: '/projects', labelKey: 'nav.projects', icon: FolderGit2 },
+  { to: '/credentials', labelKey: 'nav.credentials', icon: Lock },
   { to: '/inventory', labelKey: 'nav.inventory', icon: Server },
   { to: '/playbooks', labelKey: 'nav.playbooks', icon: Workflow },
   { to: '/runs', labelKey: 'nav.runs', icon: PlayCircle },
@@ -50,6 +52,8 @@ const SETTINGS_ITEMS: NavItemConfig[] = [
 export function AppShell() {
   const { t } = useTranslation('common');
   const { user, logout } = useAuth();
+  const { projects, activeProjectId, loading: projectsLoading, setActiveProjectId } = useProjects();
+  const location = useLocation();
   const navigate = useNavigate();
 
   const [collapsed, setCollapsed] = useState(false);
@@ -73,6 +77,19 @@ export function AppShell() {
       setSigningOut(false);
     }
   };
+
+  const handleProjectChange = (event: ChangeEvent<HTMLSelectElement>) => {
+    const nextProjectId = event.target.value;
+    if (!nextProjectId) {
+      return;
+    }
+    setActiveProjectId(nextProjectId);
+    if (matchPath('/projects/:projectId/inventory', location.pathname)) {
+      navigate(`/projects/${encodeURIComponent(nextProjectId)}/inventory`);
+    }
+  };
+
+  const switcherDisabled = projectsLoading || projects.length === 0;
 
   const renderNavSection = (
     sectionLabelKey: string,
@@ -226,24 +243,32 @@ export function AppShell() {
               <Menu className="h-5 w-5" aria-hidden="true" />
             </button>
 
-            {/* Project Switcher Placeholder */}
+            {/* Active Project Switcher */}
             <div className="flex items-center gap-2 rounded-xl border border-slate-800/90 bg-slate-900/80 px-3 py-1.5">
-              <FolderGit2 className="h-4 w-4 text-slate-500 shrink-0" aria-hidden="true" />
-              <label htmlFor="project-switcher-placeholder" className="sr-only">
+              <FolderGit2 className="h-4 w-4 text-sky-400 shrink-0" aria-hidden="true" />
+              <label htmlFor="active-project-switcher" className="sr-only">
                 {t('header.projectSwitcherLabel')}
               </label>
               <select
-                id="project-switcher-placeholder"
-                disabled
-                defaultValue=""
+                id="active-project-switcher"
+                value={activeProjectId ?? ''}
+                disabled={switcherDisabled}
+                onChange={handleProjectChange}
                 aria-label={t('header.projectSwitcherLabel')}
-                className="bg-transparent text-xs font-medium text-slate-400 outline-none disabled:cursor-not-allowed max-w-[11rem] truncate"
+                className="bg-slate-900 text-xs font-medium text-slate-100 outline-none focus-visible:ring-2 focus-visible:ring-sky-400 rounded-md disabled:cursor-not-allowed disabled:text-slate-400 max-w-[14rem] truncate cursor-pointer"
               >
-                <option value="">{t('header.projectSwitcherPlaceholder')}</option>
+                {projectsLoading && projects.length === 0 ? (
+                  <option value="">{t('header.projectSwitcherLoading')}</option>
+                ) : projects.length === 0 ? (
+                  <option value="">{t('header.projectSwitcherEmpty')}</option>
+                ) : (
+                  projects.map((project) => (
+                    <option key={project.id} value={project.id}>
+                      {project.name}
+                    </option>
+                  ))
+                )}
               </select>
-              <Badge variant="outline" className="hidden sm:inline-flex text-[10px] py-0 px-2">
-                {t('header.projectSwitcherComingSoon')}
-              </Badge>
             </div>
           </div>
 
