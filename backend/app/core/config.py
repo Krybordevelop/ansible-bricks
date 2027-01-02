@@ -33,6 +33,12 @@ class Settings(BaseSettings):
         le=120,
         alias="ANSIBLETE_INVENTORY_TIMEOUT_SECONDS",
     )
+    module_catalog_timeout_seconds: int = Field(
+        default=30,
+        ge=1,
+        le=120,
+        alias="ANSIBLETE_MODULE_CATALOG_TIMEOUT_SECONDS",
+    )
     cors_origins_raw: str = Field(
         default="http://localhost:8080,http://localhost:5173",
         alias="CORS_ORIGINS",

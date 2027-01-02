@@ -7,6 +7,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [Unreleased]
 
 ### Added
+- **Epic 3 (`E3-T1`) — Playbook File API, Local Roles Discovery & Dynamic Ansible Module Catalog:**
+  - Implemented Playbook File & Validation API (`/api/v1/projects/{project_id}/playbooks` — list, read, create with atomic `O_EXCL`, update, delete, validate) strictly scoped to `.yml`/`.yaml` under `playbooks/` via `ProjectFileService` `O_NOFOLLOW` guards, with YAML alias/node/depth DoS protection and 1-indexed structural diagnostics.
+  - Implemented Local Project Roles Discovery (`GET /api/v1/projects/{project_id}/roles`) scanning `roles/` with symlink guards and safe extraction of `meta/main.yml` descriptions and `defaults/main.yml` keys.
+  - Implemented Dynamic Ansible Module Catalog (`/api/v1/modules`, `/api/v1/modules/{fqcn}`, `POST /api/v1/modules/refresh`) executing `/usr/bin/ansible-doc` via `asyncio.create_subprocess_exec` with strict FQCN allowlist validation, POSIX `--` separator, isolated `ANSIBLE_CONFIG`, bounded stdout/timeout kill, curated Constructor palette categories, and `asyncio.Lock`-protected in-memory caching.
+  - Expanded backend test suite to 92 passing async tests (`ruff`, `mypy` strict across 44 files clean).
 - **Epic 2 (`E2-T3`) — Projects, SSH Credentials & Inventory Visualizer Frontend:**
   - Wired real top-bar **Project Switcher** (`ProjectContext`) and added **Credentials** sidebar navigation & Dashboard quick actions.
   - Built **Projects Dashboard** (`/projects`) with directory layout status badges, Inventory/Credentials links, and Admin-only Create/Edit/Delete (with `delete_files` warning) modals.

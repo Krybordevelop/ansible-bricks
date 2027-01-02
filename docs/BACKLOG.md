@@ -79,7 +79,7 @@
 #### `E2-T3` — Projects, Credentials & Inventory Visualizer Frontend
 - **Scope:** `frontend`
 - **Dependencies:** `E1-T3`, `E2-T1`, `E2-T2`
-- **Status:** `PR_OPEN`
+- **Status:** `DONE`
 - **Acceptance Criteria:**
   - Projects dashboard & creation modal; SSH Credentials manager (Admin-only mutations, masked secret inputs).
   - **Inventory Visualizer:** React Flow (`@xyflow/react` + `dagre`) Group↔Host interactive topology graph paired with a filterable Hosts/Groups table view.
@@ -94,7 +94,7 @@
 #### `E3-T1` — Playbook File API & Dynamic Ansible Module Catalog
 - **Scope:** `backend`
 - **Dependencies:** `E2-T1`
-- **Status:** `TODO`
+- **Status:** `PR_OPEN`
 - **Acceptance Criteria:**
   - Endpoints to list, read, create, update, and validate playbooks under `playbooks/` with path-traversal guards and YAML syntax validation.
   - Local project roles discovery (`roles/`).

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 from enum import StrEnum
+from typing import Any
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -56,6 +57,14 @@ class ErrorCode(StrEnum):
     INVENTORY_RESERVED_GROUP = "INVENTORY_RESERVED_GROUP"
     INVENTORY_CYCLE_DETECTED = "INVENTORY_CYCLE_DETECTED"
     INVENTORY_VARS_NOT_FOUND = "INVENTORY_VARS_NOT_FOUND"
+    PLAYBOOK_NOT_FOUND = "PLAYBOOK_NOT_FOUND"
+    PLAYBOOK_ALREADY_EXISTS = "PLAYBOOK_ALREADY_EXISTS"
+    PLAYBOOK_PATH_INVALID = "PLAYBOOK_PATH_INVALID"
+    PLAYBOOK_YAML_INVALID = "PLAYBOOK_YAML_INVALID"
+    MODULE_INVALID_FQCN = "MODULE_INVALID_FQCN"
+    MODULE_NOT_FOUND = "MODULE_NOT_FOUND"
+    MODULE_CATALOG_TIMEOUT = "MODULE_CATALOG_TIMEOUT"
+    MODULE_CATALOG_UNAVAILABLE = "MODULE_CATALOG_UNAVAILABLE"
     VALIDATION_ERROR = "VALIDATION_ERROR"
     INTERNAL_SERVER_ERROR = "INTERNAL_SERVER_ERROR"
 
@@ -69,12 +78,14 @@ class AppError(Exception):
         error_code: ErrorCode,
         detail: str,
         headers: dict[str, str] | None = None,
+        extra: dict[str, Any] | None = None,
     ) -> None:
         super().__init__(detail)
         self.status_code = status_code
         self.error_code = error_code
         self.detail = detail
         self.headers = headers
+        self.extra = extra
 
 
 def _http_status_to_error_code(status_code: int) -> str:
@@ -96,12 +107,17 @@ def register_exception_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(AppError)
     async def handle_app_error(_request: Request, exc: AppError) -> JSONResponse:
+        body: dict[str, Any] = {
+            "error_code": exc.error_code.value,
+            "detail": exc.detail,
+        }
+        if exc.extra:
+            for key, value in exc.extra.items():
+                if key not in ("error_code", "detail"):
+                    body[key] = value
         return JSONResponse(
             status_code=exc.status_code,
-            content={
-                "error_code": exc.error_code.value,
-                "detail": exc.detail,
-            },
+            content=body,
             headers=exc.headers,
         )
 
