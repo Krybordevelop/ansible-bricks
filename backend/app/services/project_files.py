@@ -710,6 +710,7 @@ def write_project_file(
     content: str,
     *,
     max_bytes: int = 1_048_576,
+    create_only: bool = False,
 ) -> ProjectFileWriteData:
     """Write a UTF-8 file inside project_root using O_NOFOLLOW to prevent symlink TOCTOU races."""
     raw_root = Path(project_root)
@@ -753,14 +754,30 @@ def write_project_file(
                     error_code=ErrorCode.PROJECT_PATH_INVALID,
                     detail="Only regular files can be written.",
                 )
+            if create_only:
+                raise AppError(
+                    status_code=409,
+                    error_code=ErrorCode.PROJECT_FILE_CONFLICT,
+                    detail="Project file already exists.",
+                )
+
+        open_flags = os.O_WRONLY | os.O_CREAT | _O_NOFOLLOW | _O_CLOEXEC
+        if create_only:
+            open_flags |= os.O_EXCL
 
         try:
             file_fd = os.open(
                 filename,
-                os.O_WRONLY | os.O_CREAT | _O_NOFOLLOW | _O_CLOEXEC,
+                open_flags,
                 0o640,
                 dir_fd=parent_fd,
             )
+        except FileExistsError:
+            raise AppError(
+                status_code=409,
+                error_code=ErrorCode.PROJECT_FILE_CONFLICT,
+                detail="Project file already exists.",
+            ) from None
         except OSError as exc:
             if exc.errno == errno.ELOOP:
                 raise AppError(
@@ -779,6 +796,9 @@ def write_project_file(
                 error_code=ErrorCode.PROJECT_FS_ERROR,
                 detail="Failed to open project file for writing.",
             ) from None
+
+        if create_only:
+            created = True
 
         st_opened = os.fstat(file_fd)
         if not stat.S_ISREG(st_opened.st_mode):
