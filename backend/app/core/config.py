@@ -27,6 +27,12 @@ class Settings(BaseSettings):
         ge=1024,
         alias="ANSIBLETE_MAX_FILE_SIZE_BYTES",
     )
+    inventory_command_timeout_seconds: int = Field(
+        default=15,
+        ge=1,
+        le=120,
+        alias="ANSIBLETE_INVENTORY_TIMEOUT_SECONDS",
+    )
     cors_origins_raw: str = Field(
         default="http://localhost:8080,http://localhost:5173",
         alias="CORS_ORIGINS",
